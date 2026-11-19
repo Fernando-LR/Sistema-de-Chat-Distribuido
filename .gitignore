@@ -1,0 +1,15 @@
+# Segredos: nunca versionar
+.env
+infra/keys/*.pem
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Editor / sistema
+.vscode/
+.DS_Store
