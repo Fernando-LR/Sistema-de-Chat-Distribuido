@@ -1,9 +1,22 @@
 import socket
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-app = FastAPI(title="Chat")
+from .db import init_db
+from .routes import router
+
 REPLICA = socket.gethostname()
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    await init_db()
+    yield
+
+
+app = FastAPI(title="Chat", lifespan=lifespan)
+app.include_router(router)
 
 
 @app.get("/health")

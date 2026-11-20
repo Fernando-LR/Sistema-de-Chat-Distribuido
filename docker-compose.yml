@@ -63,6 +63,14 @@ services:
 
   chat:
     build: ./services/chat
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${CHAT_DB_USER}:${CHAT_DB_PASSWORD}@postgres-chat:5432/${CHAT_DB_NAME}
+      AUTH_URL: http://auth:8000
+    volumes:
+      - ./infra/keys/jwt_public.pem:/keys/jwt_public.pem:ro
+    depends_on:
+      postgres-chat:
+        condition: service_healthy
     deploy:
       replicas: 2
     healthcheck:
