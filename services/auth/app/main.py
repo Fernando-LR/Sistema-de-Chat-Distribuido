@@ -72,14 +72,14 @@ async def search_users(
 ):
     """Busca por prefixo do nome (q) ou resolve uma lista de ids (ids=1,2,3)."""
     if q is None and ids is None:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Informe q ou ids")
+        raise HTTPException(422, "Informe q ou ids")
 
     stmt = select(User).order_by(User.username).limit(50)
     if ids is not None:
         try:
             id_list = [int(x) for x in ids.split(",") if x.strip()]
         except ValueError:
-            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "ids inválidos")
+            raise HTTPException(422, "ids inválidos")
         stmt = stmt.where(User.id.in_(id_list[:50]))
     else:
         # autoescape: "_" e "%" são tratados como letras comuns, não como curingas do LIKE
