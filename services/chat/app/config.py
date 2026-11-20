@@ -1,3 +1,4 @@
+import socket
 import os
 
 # Ex.: postgresql+asyncpg://usuario:senha@postgres-chat:5432/chatdb
@@ -9,3 +10,6 @@ JWT_ISSUER = "chat-auth"
 
 # Chamada interna ao serviço de Auth (o DNS do Docker resolve "auth" para as réplicas)
 AUTH_URL = os.getenv("AUTH_URL", "http://auth:8000")
+
+# Identificador desta réplica (nome do contêiner), mostrado ao cliente
+REPLICA = socket.gethostname()

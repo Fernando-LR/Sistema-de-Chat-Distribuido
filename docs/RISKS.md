@@ -1,6 +1,6 @@
 # RISKS.md — Riscos, suposições e questões em aberto
 
-Última atualização: 19/11/2026. Probabilidade (P) e impacto (I): B/M/A.
+Última atualização: 20/11/2026. Probabilidade (P) e impacto (I): B/M/A.
 
 ## Riscos
 
@@ -20,6 +20,9 @@
 | R-12 | Relatório de 10 páginas escrito tarde demais | M | A | Começar o esqueleto em 24/11 usando DECISIONS.md como base |
 | R-13 | Ambiguidade de "1:N" | B | M | Interpretação registrada (D-012); perguntar à professora se possível |
 | R-14 | Falta de tempo para testes de integração | M | M | Priorizar fluxo Auth→Chat; reutilizar o Compose do desenvolvimento |
+| R-15 | Versões flutuantes das dependências quebram o build no dia da demonstração | B | A | Fixar versões exatas (D-019); construir as imagens antes do ensaio e não reconstruir depois do congelamento |
+| R-16 | Professora sem acesso ao repositório privado no dia da entrega | M | A | Convidá-la como colaboradora cedo; conferir o acesso (P8.T4); plano B: tornar o repositório público na entrega ou anexar um .zip |
+| R-17 | Sem a P3, usuários em réplicas diferentes não se recebem; token não é revalidado em conexões WebSocket longas (expira em 60 min, mas a conexão continua aberta) | A | M | A distribuição entre réplicas é a P3. Expiração: aceitar no escopo; o cliente reautentica ao reconectar; registrar a limitação no relatório |
 
 ## Suposições
 
@@ -29,13 +32,13 @@
 | A-02 | Réplicas na mesma máquina são aceitas como "escalabilidade horizontal" | Média | Registrar limitação no relatório; perguntar à professora |
 | A-03 | O laptop do autor será usado na apresentação | Alta | Confirmar antes de 29/11 |
 | A-04 | Metas numéricas (*) de RNF-02/03/04 são razoáveis | Baixa | Calibrar com a primeira medição (P5) |
-| A-05 | Sem exigência de slides separados | Baixa | Perguntar ao autor |
+| A-05 | Sem exigência de slides separados | Alta | Confirmado pelo autor em 19/11: sem slides, apresentação de 10 a 15 min |
 
 ## Questões em aberto
 
 | ID | Questão | Bloqueia |
 |---|---|---|
-| Q-01 | D-009 (Redis Streams: stream global + XREAD) confirmado? | P3.T1, P3.T2 |
-| Q-02 | Haverá slides? Duração da apresentação? | P7.T6 |
-| Q-03 | Repositório GitHub público ou privado? | P0.T1, entrega do relatório |
+| Q-01 | D-009 confirmado pelo autor em 19/11 (resolvida) | — |
+| Q-02 | Sem slides; apresentação de 10 a 15 min (resolvida em 19/11) | — |
+| Q-03 | Repositório privado: dar acesso à professora antes da entrega (aberta) | Entrega do relatório |
 | Q-04 | Detalhes do formato do relatório no Google Docs | P7 |

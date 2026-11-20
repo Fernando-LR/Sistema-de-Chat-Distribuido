@@ -1,12 +1,11 @@
-import socket
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from .config import REPLICA
 from .db import init_db
 from .routes import router
-
-REPLICA = socket.gethostname()
+from .ws import router as ws_router
 
 
 @asynccontextmanager
@@ -17,6 +16,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Chat", lifespan=lifespan)
 app.include_router(router)
+app.include_router(ws_router)
 
 
 @app.get("/health")

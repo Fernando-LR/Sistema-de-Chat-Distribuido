@@ -15,7 +15,7 @@ Plataforma de chat em tempo real, distribuída, para demonstrar alta disponibili
 - Testes: unitários, integração (Auth→Chat e Front→Back) e carga (≥100 usuários simultâneos, ≥20 grupos)
 
 ## Arquitetura recomendada (provisória)
-Cliente (navegador) → HAProxy → N réplicas de Auth e N réplicas de Chat (FastAPI). Auth usa PostgreSQL-auth; Chat usa PostgreSQL-chat e Redis Streams para propagar mensagens entre réplicas. JWT emitido pelo Auth e validado localmente pelo Chat. Tudo orquestrado por Docker Compose dentro do WSL2. O front-end (Alpine.js) é servido por um contêiner estático atrás do HAProxy, na mesma origem: `/` → front, `/auth/*` → Auth, `/ws` e `/api/*` → Chat. Fluxo de mensagem: cliente → réplica do Chat → persiste no PostgreSQL-chat → publica no stream global do Redis → todas as réplicas leem (XREAD) e entregam aos seus clientes conectados. Na reconexão, o cliente informa o último `id` recebido e recupera o que perdeu pelo banco.
+Cliente (navegador) → HAProxy → N réplicas de Auth e N réplicas de Chat (FastAPI). Auth usa PostgreSQL-auth; Chat usa PostgreSQL-chat e Redis Streams para propagar mensagens entre réplicas. JWT emitido pelo Auth e validado localmente pelo Chat. Tudo orquestrado por Docker Compose dentro do WSL2. O front-end (Alpine.js) é servido por um contêiner estático atrás do HAProxy, na mesma origem: `/` → front, `/auth/*` → Auth, `/ws` e `/api/*` → Chat. Fluxo de mensagem: cliente → réplica do Chat → persiste no PostgreSQL-chat → publica no stream global do Redis → todas as réplicas leem (XREAD) e entregam aos seus clientes conectados. Na reconexão, o cliente informa o último `seq` recebido de cada conversa e recupera o que perdeu pelo banco.
 
 ## Restrições
 - Prazo: 11 dias a partir de 19/11/2026
@@ -23,11 +23,7 @@ Cliente (navegador) → HAProxy → N réplicas de Auth e N réplicas de Chat (F
 - Testes de carga e demonstração na mesma máquina, na tomada e em modo desempenho
 
 ## Estado atual
-Discovery concluída em 19/11/2026 (Blocos 1 e 2; decisões D-001 a D-018 em DECISIONS.md). Ambiente pronto: Ubuntu 24.04 em WSL2, Docker Engine e Compose funcionando.
+Discovery concluída em 19/11/2026 (decisões D-001 a D-019 em DECISIONS.md). Fases P0 (fundação) e P1 (serviço de Autenticação) concluídas e verificadas. Ambiente: Ubuntu 24.04 em WSL2, Docker Engine e Compose.
 
-## Handoff da sessão (19/11/2026)
-1. **Estado:** discovery fechada; requisitos, riscos e roadmap documentados; nenhum código escrito ainda.
-2. **Decisões confirmadas:** D-001 a D-008 e D-010 a D-018. D-009 (Redis Streams: stream global + XREAD sem consumer group) está Proposed, aguardando OK.
-3. **Pendências:** confirmar D-009; definir se há slides; repositório GitHub (público/privado).
-4. **Tarefa ativa:** P0.T1 — criar o repositório e a estrutura de monorepo.
-5. **Próxima ação recomendada:** executar P0.T1 a P0.T3 (esqueleto com duas réplicas atrás do HAProxy, provando o balanceamento no primeiro dia).
+## Handoff
+O estado detalhado de cada sessão fica em **HANDOFF.md**, atualizado ao final de cada passo.

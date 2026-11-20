@@ -1,6 +1,6 @@
 # REQUIREMENTS.md — Sistema de Chat Distribuído
 
-Última atualização: 19/11/2026. Prioridade: Must (obrigatório), Should (importante), Could (opcional). Fonte E = enunciado; D = decisão (ver DECISIONS.md).
+Última atualização: 20/11/2026. Prioridade: Must (obrigatório), Should (importante), Could (opcional). Fonte E = enunciado; D = decisão (ver DECISIONS.md).
 Metas numéricas marcadas com (*) são **suposições a calibrar** após a primeira medição; não são exigência da professora.
 
 ## Requisitos funcionais
@@ -17,7 +17,7 @@ Metas numéricas marcadas com (*) são **suposições a calibrar** após a prime
 | RF-08 | Persistir todas as mensagens no banco | Must | E | Mensagem sobrevive a reinício de réplicas e do banco |
 | RF-09 | Histórico paginado por conversa | Must | E | Retorna mensagens em ordem, em páginas |
 | RF-10 | Listar as conversas do usuário (com última mensagem) | Must | E | Lista coerente com as conversas das quais o usuário é membro |
-| RF-11 | Reconexão automática do cliente e recuperação de mensagens perdidas por `last_id` | Must | D-013 | Após derrubar a réplica, o cliente reconecta e recebe tudo que perdeu, sem duplicatas |
+| RF-11 | Reconexão automática do cliente e recuperação de mensagens perdidas pelo último `seq` recebido de cada conversa | Must | D-013 | Após derrubar a réplica, o cliente reconecta e recebe tudo que perdeu, sem duplicatas |
 | RF-12 | Idempotência no envio (UUID gerado pelo cliente) | Must | D-013 | Reenvio da mesma mensagem não cria duplicata |
 | RF-13 | Autorização: somente membros leem e enviam em uma conversa | Must | D | Não membro recebe 403 e nenhum evento |
 | RF-14 | Front-end responsivo: login, lista de conversas, área de mensagens, criar conversa/grupo | Must | E, D-010 | Usável em tela de desktop e de celular |
