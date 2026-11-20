@@ -10,3 +10,4 @@ JWT_ISSUER = "chat-auth"
 # Custo do bcrypt e quantos hashes podem rodar ao mesmo tempo em cada réplica
 BCRYPT_ROUNDS = int(os.getenv("BCRYPT_ROUNDS", "12"))
 HASH_CONCURRENCY = int(os.getenv("HASH_CONCURRENCY", "4"))
+JWT_PUBLIC_KEY_PATH = os.getenv("JWT_PUBLIC_KEY_PATH", "/keys/jwt_public.pem")

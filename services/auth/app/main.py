@@ -1,13 +1,14 @@
 import socket
 from contextlib import asynccontextmanager
 
-from fastapi import Depends, FastAPI, HTTPException, status
+from fastapi import Depends, FastAPI, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .config import JWT_TTL_MINUTES
 from .db import get_session, init_db
+from .deps import CurrentUser, get_current_user
 from .models import User
 from .schemas import Credentials, TokenResponse, UserOut
 from .security import create_token, hash_password, verify_password
@@ -60,3 +61,31 @@ async def login(data: Credentials, session: AsyncSession = Depends(get_session))
         user_id=user.id,
         username=user.username,
     )
+
+
+@app.get("/auth/users", response_model=list[UserOut])
+async def search_users(
+    q: str | None = Query(default=None, min_length=1, max_length=32),
+    ids: str | None = Query(default=None, max_length=500),
+    current: CurrentUser = Depends(get_current_user),
+    session: AsyncSession = Depends(get_session),
+):
+    """Busca por prefixo do nome (q) ou resolve uma lista de ids (ids=1,2,3)."""
+    if q is None and ids is None:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Informe q ou ids")
+
+    stmt = select(User).order_by(User.username).limit(50)
+    if ids is not None:
+        try:
+            id_list = [int(x) for x in ids.split(",") if x.strip()]
+        except ValueError:
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "ids inválidos")
+        stmt = stmt.where(User.id.in_(id_list[:50]))
+    else:
+        # autoescape: "_" e "%" são tratados como letras comuns, não como curingas do LIKE
+        stmt = stmt.where(
+            User.username.istartswith(q, autoescape=True), User.id != current.id
+        )
+
+    result = await session.execute(stmt)
+    return result.scalars().all()
