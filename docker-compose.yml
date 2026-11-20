@@ -45,6 +45,13 @@ services:
 
   auth:
     build: ./services/auth
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${AUTH_DB_USER}:${AUTH_DB_PASSWORD}@postgres-auth:5432/${AUTH_DB_NAME}
+    volumes:
+      - ./infra/keys:/keys:ro
+    depends_on:
+      postgres-auth:
+        condition: service_healthy
     deploy:
       replicas: 2          # duas réplicas por padrão
     healthcheck:
