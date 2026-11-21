@@ -45,21 +45,132 @@
       </section>
     </template>
 
-    <!-- Área logada (as conversas entram na P4.T3) -->
+    <!-- Área logada: lista de conversas e painel da conversa (P4.T3; o envio entra na P4.T4) -->
     <template x-if="session">
-      <section class="shell">
-        <header class="topbar">
-          <strong>Chat Distribuído</strong>
-          <span class="who">
-            <span x-text="session.username"></span>
-            <button type="button" class="link" @click="logout()">Sair</button>
-          </span>
-        </header>
-        <div class="placeholder">
-          <p>Você está autenticado como <strong x-text="session.username"></strong>.</p>
-          <p class="hint">A sessão expira às <span x-text="expiresAtLabel"></span>. A lista de conversas e as mensagens chegam na próxima etapa.</p>
+      <div class="app" :data-view="view">
+
+        <aside class="sidebar">
+          <header class="topbar">
+            <strong>Conversas</strong>
+            <span class="who">
+              <span x-text="session.username"></span>
+              <button type="button" class="link" @click="logout()">Sair</button>
+            </span>
+          </header>
+          <div class="side-actions">
+            <button type="button" class="primary" @click="openNew()">Nova conversa</button>
+          </div>
+          <p class="hint pad" x-show="!loadingConvs && conversations.length === 0">
+            Nenhuma conversa ainda. Use “Nova conversa” para começar.
+          </p>
+          <p class="error pad-error" x-show="listError" x-text="listError"></p>
+          <ul class="convlist">
+            <template x-for="c in conversations" :key="c.id">
+              <li>
+                <button type="button" class="conv" :class="{ active: c.id === activeId }" @click="openConversation(c.id)">
+                  <span class="avatar" x-text="initial(c.title)"></span>
+                  <span class="conv-main">
+                    <span class="conv-title">
+                      <span class="conv-name" x-text="c.title"></span>
+                      <span class="badge" x-show="c.type === 'group'">grupo</span>
+                    </span>
+                    <span class="conv-last" x-text="preview(c)"></span>
+                  </span>
+                  <span class="conv-time" x-text="timeLabel(c.last_message ? c.last_message.created_at : c.created_at)"></span>
+                </button>
+              </li>
+            </template>
+          </ul>
+        </aside>
+
+        <section class="chatpane">
+          <template x-if="!activeConv">
+            <div class="empty">
+              <p>Selecione uma conversa ou crie uma nova.</p>
+            </div>
+          </template>
+
+          <template x-if="activeConv">
+            <div class="chat">
+              <header class="chat-head">
+                <button type="button" class="link back" @click="backToList()" aria-label="Voltar para as conversas">←</button>
+                <div class="chat-title">
+                  <strong x-text="activeConv.title"></strong>
+                  <span class="members" x-text="membersLabel(activeConv)"></span>
+                </div>
+              </header>
+
+              <div class="messages" x-ref="msgs">
+                <p class="hint center" x-show="loadingMessages">Carregando…</p>
+                <p class="hint center" x-show="!loadingMessages && messages.length === 0">Nenhuma mensagem ainda.</p>
+                <template x-for="m in messages" :key="m.id">
+                  <div class="msg" :class="{ mine: m.sender_id === session.userId }">
+                    <span class="sender" x-show="activeConv.type === 'group' && m.sender_id !== session.userId" x-text="m.sender_username"></span>
+                    <span class="body" x-text="m.body"></span>
+                    <span class="time" x-text="timeLabel(m.created_at, true)"></span>
+                  </div>
+                </template>
+              </div>
+
+              <footer class="composer">
+                <input type="text" disabled placeholder="Envio de mensagens: próxima etapa" aria-label="Mensagem">
+              </footer>
+            </div>
+          </template>
+        </section>
+
+        <!-- Nova conversa -->
+        <div class="overlay" x-show="newOpen" x-cloak @keydown.escape.window="newOpen = false" @click.self="newOpen = false">
+          <div class="dialog" role="dialog" aria-modal="true" aria-label="Nova conversa">
+            <div class="dialog-head">
+              <strong>Nova conversa</strong>
+              <button type="button" class="link" @click="newOpen = false" aria-label="Fechar">✕</button>
+            </div>
+
+            <div class="tabs" role="tablist">
+              <button type="button" role="tab" :class="{ active: newTab === 'direct' }" :aria-selected="newTab === 'direct'" @click="setNewTab('direct')">Conversa 1:1</button>
+              <button type="button" role="tab" :class="{ active: newTab === 'group' }" :aria-selected="newTab === 'group'" @click="setNewTab('group')">Grupo</button>
+            </div>
+
+            <template x-if="newTab === 'group'">
+              <div>
+                <label for="group-name">Nome do grupo</label>
+                <input id="group-name" x-model.trim="groupName" maxlength="50" autocomplete="off">
+                <div class="chips" x-show="groupMembers.length">
+                  <template x-for="u in groupMembers" :key="u.id">
+                    <button type="button" class="chip" @click="toggleMember(u)" :aria-label="'Remover ' + u.username">
+                      <span x-text="u.username"></span> ✕
+                    </button>
+                  </template>
+                </div>
+              </div>
+            </template>
+
+            <label for="user-search" x-text="newTab === 'group' ? 'Adicionar participantes' : 'Buscar usuário'"></label>
+            <input id="user-search" x-model.trim="searchQ" @input.debounce.250ms="searchUsers()" autocomplete="off"
+                   spellcheck="false" placeholder="Comece a digitar o nome">
+
+            <ul class="results">
+              <template x-for="u in searchResults" :key="u.id">
+                <li>
+                  <button type="button" class="result" @click="pickUser(u)" :disabled="creating">
+                    <span class="avatar small" x-text="initial(u.username)"></span>
+                    <span x-text="u.username"></span>
+                    <span class="picked" x-show="newTab === 'group' && isMember(u)">✓</span>
+                  </button>
+                </li>
+              </template>
+            </ul>
+            <p class="hint" x-show="searchQ && !searching && searchResults.length === 0">Nenhum usuário encontrado.</p>
+            <p class="error" role="alert" x-show="newError" x-text="newError"></p>
+
+            <button type="button" class="primary" x-show="newTab === 'group'" @click="createGroup()" :disabled="creating">
+              <span x-text="creating ? 'Criando…' : 'Criar grupo'"></span>
+            </button>
+          </div>
         </div>
-      </section>
+
+      </div>
     </template>
 
   </main>
