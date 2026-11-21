@@ -14,3 +14,5 @@ venv/
 .vscode/
 .DS_Store
 tests/.venv/
+tests/results/*_latencias.csv
+tests/evidencias/**/*_latencias.csv

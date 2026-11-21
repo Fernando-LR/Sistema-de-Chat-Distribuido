@@ -1,0 +1,603 @@
+
+=================== 1 réplica(s) de Auth e de Chat ===================
+ Container chat-distribuido-postgres-auth-1 Running 
+ Container chat-distribuido-postgres-chat-1 Running 
+ Container chat-distribuido-redis-1 Running 
+ Container chat-distribuido-auth-1 Running 
+ Container chat-distribuido-chat-1 Running 
+ Container chat-distribuido-web-1 Running 
+ Container chat-distribuido-web-2 Running 
+ Container chat-distribuido-haproxy-1 Running 
+ Container chat-distribuido-auth-2 Stopping 
+ Container chat-distribuido-chat-2 Stopping 
+ Container chat-distribuido-auth-2 Stopped 
+ Container chat-distribuido-auth-2 Removing 
+ Container chat-distribuido-chat-2 Stopped 
+ Container chat-distribuido-chat-2 Removing 
+ Container chat-distribuido-auth-2 Removed 
+ Container chat-distribuido-chat-2 Removed 
+ Container chat-distribuido-redis-1 Waiting 
+ Container chat-distribuido-postgres-auth-1 Waiting 
+ Container chat-distribuido-postgres-chat-1 Waiting 
+ Container chat-distribuido-redis-1 Healthy 
+ Container chat-distribuido-postgres-auth-1 Healthy 
+ Container chat-distribuido-postgres-chat-1 Healthy 
+
+--- 1 réplica(s), 20 grupos, intervalo 1.0s, repetição 1/3 ---
+Carga: 100 usuários, 20 grupos de 10, 30 msgs/usuário, intervalo 1.0s, http://localhost:8080
+login de 100 usuários (simultâneos: 50) em 27.2s
+20 grupos criados
+100 WebSockets conectados; réplicas: {'f379adc0debf': 100}
+
+=== Resultado ===
+mensagens enviadas: 3000 (confirmadas 3000, sem ack 0) em 32.6s -> 92.0 msg/s
+entregas: 27000/27000 esperadas (828.0/s); perdidas: 0; duplicadas: 0
+login p50/p95: 6315/8143 ms | conexão WS p95: 94 ms
+ack p50/p95/p99: 183.0/742.4/1194.2 ms
+fim-a-fim p50/p95/p99/máx: 204.8/776.0/1215.0/1949.0 ms
+CPU do gerador de carga: 25% de um núcleo (perto de 100% = o gerador é o limite)
+fila esvaziou 0.0s depois do último envio
+erros: 0 (desconexões 0); falhas de envio: 0
+arquivos: results/1r_rep1_20261121160143_latencias.csv e results/summary.csv
+RESULTADO: tudo certo
+
+--- 1 réplica(s), 20 grupos, intervalo 1.0s, repetição 2/3 ---
+Carga: 100 usuários, 20 grupos de 10, 30 msgs/usuário, intervalo 1.0s, http://localhost:8080
+login de 100 usuários (simultâneos: 50) em 26.4s
+20 grupos criados
+100 WebSockets conectados; réplicas: {'f379adc0debf': 100}
+
+=== Resultado ===
+mensagens enviadas: 3000 (confirmadas 3000, sem ack 0) em 34.2s -> 87.6 msg/s
+entregas: 27000/27000 esperadas (788.2/s); perdidas: 0; duplicadas: 0
+login p50/p95: 6158/9075 ms | conexão WS p95: 55 ms
+ack p50/p95/p99: 218.3/668.3/1130.5 ms
+fim-a-fim p50/p95/p99/máx: 244.1/702.6/1152.6/2049.2 ms
+CPU do gerador de carga: 24% de um núcleo (perto de 100% = o gerador é o limite)
+fila esvaziou 0.0s depois do último envio
+erros: 0 (desconexões 0); falhas de envio: 0
+arquivos: results/1r_rep2_20261121160303_latencias.csv e results/summary.csv
+RESULTADO: tudo certo
+
+--- 1 réplica(s), 20 grupos, intervalo 1.0s, repetição 3/3 ---
+Carga: 100 usuários, 20 grupos de 10, 30 msgs/usuário, intervalo 1.0s, http://localhost:8080
+login de 100 usuários (simultâneos: 50) em 26.3s
+20 grupos criados
+100 WebSockets conectados; réplicas: {'f379adc0debf': 100}
+
+=== Resultado ===
+mensagens enviadas: 3000 (confirmadas 3000, sem ack 0) em 32.5s -> 92.4 msg/s
+entregas: 27000/27000 esperadas (831.5/s); perdidas: 0; duplicadas: 0
+login p50/p95: 6002/9370 ms | conexão WS p95: 52 ms
+ack p50/p95/p99: 206.4/541.7/765.7 ms
+fim-a-fim p50/p95/p99/máx: 232.0/570.5/787.6/1425.4 ms
+CPU do gerador de carga: 23% de um núcleo (perto de 100% = o gerador é o limite)
+fila esvaziou 0.0s depois do último envio
+erros: 0 (desconexões 0); falhas de envio: 0
+arquivos: results/1r_rep3_20261121160423_latencias.csv e results/summary.csv
+RESULTADO: tudo certo
+
+--- 1 réplica(s), 20 grupos, intervalo 0.4s, repetição 1/3 ---
+Carga: 100 usuários, 20 grupos de 10, 30 msgs/usuário, intervalo 0.4s, http://localhost:8080
+login de 100 usuários (simultâneos: 50) em 26.0s
+20 grupos criados
+100 WebSockets conectados; réplicas: {'f379adc0debf': 100}
+
+=== Resultado ===
+mensagens enviadas: 3000 (confirmadas 3000, sem ack 0) em 13.5s -> 222.0 msg/s
+entregas: 27000/27000 esperadas (968.7/s); perdidas: 0; duplicadas: 0
+login p50/p95: 5984/9081 ms | conexão WS p95: 62 ms
+ack p50/p95/p99: 8058.0/16805.2/19240.2 ms
+fim-a-fim p50/p95/p99/máx: 8082.0/16828.7/19268.7/20711.2 ms
+CPU do gerador de carga: 31% de um núcleo (perto de 100% = o gerador é o limite)
+fila esvaziou 13.9s depois do último envio
+erros: 0 (desconexões 0); falhas de envio: 0
+arquivos: results/1r_rep1_20261121160542_latencias.csv e results/summary.csv
+RESULTADO: tudo certo
+
+--- 1 réplica(s), 20 grupos, intervalo 0.4s, repetição 2/3 ---
+Carga: 100 usuários, 20 grupos de 10, 30 msgs/usuário, intervalo 0.4s, http://localhost:8080
+login de 100 usuários (simultâneos: 50) em 26.9s
+20 grupos criados
+100 WebSockets conectados; réplicas: {'f379adc0debf': 100}
+
+=== Resultado ===
+mensagens enviadas: 3000 (confirmadas 3000, sem ack 0) em 13.5s -> 222.5 msg/s
+entregas: 27000/27000 esperadas (1008.7/s); perdidas: 0; duplicadas: 0
+login p50/p95: 6198/9234 ms | conexão WS p95: 55 ms
+ack p50/p95/p99: 6775.4/15337.0/16547.7 ms
+fim-a-fim p50/p95/p99/máx: 6805.8/15372.2/16582.4/17776.3 ms
+CPU do gerador de carga: 31% de um núcleo (perto de 100% = o gerador é o limite)
+fila esvaziou 13.1s depois do último envio
+erros: 0 (desconexões 0); falhas de envio: 0
+arquivos: results/1r_rep2_20261121160655_latencias.csv e results/summary.csv
+RESULTADO: tudo certo
+
+--- 1 réplica(s), 20 grupos, intervalo 0.4s, repetição 3/3 ---
+Carga: 100 usuários, 20 grupos de 10, 30 msgs/usuário, intervalo 0.4s, http://localhost:8080
+login de 100 usuários (simultâneos: 50) em 26.8s
+20 grupos criados
+100 WebSockets conectados; réplicas: {'f379adc0debf': 100}
+
+=== Resultado ===
+mensagens enviadas: 3000 (confirmadas 3000, sem ack 0) em 13.5s -> 221.5 msg/s
+entregas: 27000/27000 esperadas (983.7/s); perdidas: 0; duplicadas: 0
+login p50/p95: 6144/9191 ms | conexão WS p95: 68 ms
+ack p50/p95/p99: 7766.6/16512.0/18012.1 ms
+fim-a-fim p50/p95/p99/máx: 7799.6/16533.0/18035.7/19848.4 ms
+CPU do gerador de carga: 31% de um núcleo (perto de 100% = o gerador é o limite)
+fila esvaziou 13.5s depois do último envio
+erros: 0 (desconexões 0); falhas de envio: 0
+arquivos: results/1r_rep3_20261121160808_latencias.csv e results/summary.csv
+RESULTADO: tudo certo
+
+--- 1 réplica(s), 100 grupos, intervalo 0.4s, repetição 1/3 ---
+Carga: 100 usuários, 100 grupos de 10, 30 msgs/usuário, intervalo 0.4s, http://localhost:8080
+login de 100 usuários (simultâneos: 50) em 26.6s
+100 grupos criados
+100 WebSockets conectados; réplicas: {'f379adc0debf': 100}
+
+=== Resultado ===
+mensagens enviadas: 3000 (confirmadas 3000, sem ack 0) em 13.9s -> 216.4 msg/s
+entregas: 27000/27000 esperadas (1009.2/s); perdidas: 0; duplicadas: 0
+login p50/p95: 6143/8506 ms | conexão WS p95: 61 ms
+ack p50/p95/p99: 7075.7/14921.0/16819.5 ms
+fim-a-fim p50/p95/p99/máx: 7098.8/14950.7/16855.7/17945.2 ms
+CPU do gerador de carga: 31% de um núcleo (perto de 100% = o gerador é o limite)
+fila esvaziou 12.7s depois do último envio
+erros: 0 (desconexões 0); falhas de envio: 0
+arquivos: results/1r_rep1_20261121160922_latencias.csv e results/summary.csv
+RESULTADO: tudo certo
+
+--- 1 réplica(s), 100 grupos, intervalo 0.4s, repetição 2/3 ---
+Carga: 100 usuários, 100 grupos de 10, 30 msgs/usuário, intervalo 0.4s, http://localhost:8080
+login de 100 usuários (simultâneos: 50) em 27.4s
+100 grupos criados
+100 WebSockets conectados; réplicas: {'f379adc0debf': 100}
+
+=== Resultado ===
+mensagens enviadas: 3000 (confirmadas 3000, sem ack 0) em 13.4s -> 224.6 msg/s
+entregas: 27000/27000 esperadas (991.5/s); perdidas: 0; duplicadas: 0
+login p50/p95: 6284/9535 ms | conexão WS p95: 82 ms
+ack p50/p95/p99: 8183.6/15401.8/16797.1 ms
+fim-a-fim p50/p95/p99/máx: 8202.8/15420.8/16817.2/18061.3 ms
+CPU do gerador de carga: 31% de um núcleo (perto de 100% = o gerador é o limite)
+fila esvaziou 13.5s depois do último envio
+erros: 0 (desconexões 0); falhas de envio: 0
+arquivos: results/1r_rep2_20261121161036_latencias.csv e results/summary.csv
+RESULTADO: tudo certo
+
+--- 1 réplica(s), 100 grupos, intervalo 0.4s, repetição 3/3 ---
+Carga: 100 usuários, 100 grupos de 10, 30 msgs/usuário, intervalo 0.4s, http://localhost:8080
+login de 100 usuários (simultâneos: 50) em 26.6s
+100 grupos criados
+100 WebSockets conectados; réplicas: {'f379adc0debf': 100}
+
+=== Resultado ===
+mensagens enviadas: 3000 (confirmadas 3000, sem ack 0) em 13.4s -> 224.2 msg/s
+entregas: 27000/27000 esperadas (1026.8/s); perdidas: 0; duplicadas: 0
+login p50/p95: 6039/8771 ms | conexão WS p95: 58 ms
+ack p50/p95/p99: 6928.3/14638.8/15824.0 ms
+fim-a-fim p50/p95/p99/máx: 6962.5/14667.5/15846.7/17688.9 ms
+CPU do gerador de carga: 31% de um núcleo (perto de 100% = o gerador é o limite)
+fila esvaziou 12.5s depois do último envio
+erros: 0 (desconexões 0); falhas de envio: 0
+arquivos: results/1r_rep3_20261121161152_latencias.csv e results/summary.csv
+RESULTADO: tudo certo
+
+=================== 2 réplica(s) de Auth e de Chat ===================
+ Container chat-distribuido-redis-1 Running 
+ Container chat-distribuido-auth-1 Running 
+ Container chat-distribuido-chat-1 Running 
+ Container chat-distribuido-web-1 Running 
+ Container chat-distribuido-web-2 Running 
+ Container chat-distribuido-haproxy-1 Running 
+ Container chat-distribuido-postgres-auth-1 Running 
+ Container chat-distribuido-postgres-chat-1 Running 
+ Container chat-distribuido-chat-2 Creating 
+ Container chat-distribuido-auth-2 Creating 
+ Container chat-distribuido-auth-2 Created 
+ Container chat-distribuido-chat-2 Created 
+ Container chat-distribuido-postgres-auth-1 Waiting 
+ Container chat-distribuido-postgres-chat-1 Waiting 
+ Container chat-distribuido-redis-1 Waiting 
+ Container chat-distribuido-postgres-chat-1 Healthy 
+ Container chat-distribuido-postgres-auth-1 Healthy 
+ Container chat-distribuido-auth-2 Starting 
+ Container chat-distribuido-redis-1 Healthy 
+ Container chat-distribuido-chat-2 Starting 
+ Container chat-distribuido-auth-2 Started 
+ Container chat-distribuido-chat-2 Started 
+
+--- 2 réplica(s), 20 grupos, intervalo 1.0s, repetição 1/3 ---
+Carga: 100 usuários, 20 grupos de 10, 30 msgs/usuário, intervalo 1.0s, http://localhost:8080
+login de 100 usuários (simultâneos: 50) em 21.2s
+20 grupos criados
+100 WebSockets conectados; réplicas: {'e3d59abf5441': 100}
+
+=== Resultado ===
+mensagens enviadas: 3000 (confirmadas 3000, sem ack 0) em 34.7s -> 86.3 msg/s
+entregas: 27000/27000 esperadas (776.9/s); perdidas: 0; duplicadas: 0
+login p50/p95: 5355/6005 ms | conexão WS p95: 56 ms
+ack p50/p95/p99: 952.9/5189.0/7867.0 ms
+fim-a-fim p50/p95/p99/máx: 989.9/5218.8/7930.5/12309.1 ms
+CPU do gerador de carga: 26% de um núcleo (perto de 100% = o gerador é o limite)
+fila esvaziou 0.0s depois do último envio
+erros: 0 (desconexões 0); falhas de envio: 0
+arquivos: results/2r_rep1_20261121161319_latencias.csv e results/summary.csv
+RESULTADO: tudo certo
+
+--- 2 réplica(s), 20 grupos, intervalo 1.0s, repetição 2/3 ---
+Carga: 100 usuários, 20 grupos de 10, 30 msgs/usuário, intervalo 1.0s, http://localhost:8080
+login de 100 usuários (simultâneos: 50) em 20.8s
+20 grupos criados
+100 WebSockets conectados; réplicas: {'f379adc0debf': 100}
+
+=== Resultado ===
+mensagens enviadas: 3000 (confirmadas 3000, sem ack 0) em 32.9s -> 91.1 msg/s
+entregas: 27000/27000 esperadas (819.7/s); perdidas: 0; duplicadas: 0
+login p50/p95: 5064/6041 ms | conexão WS p95: 57 ms
+ack p50/p95/p99: 593.8/2811.9/5011.4 ms
+fim-a-fim p50/p95/p99/máx: 629.8/2838.0/5072.4/8330.7 ms
+CPU do gerador de carga: 28% de um núcleo (perto de 100% = o gerador é o limite)
+fila esvaziou 0.0s depois do último envio
+erros: 0 (desconexões 0); falhas de envio: 0
+arquivos: results/2r_rep2_20261121161435_latencias.csv e results/summary.csv
+RESULTADO: tudo certo
+
+--- 2 réplica(s), 20 grupos, intervalo 1.0s, repetição 3/3 ---
+Carga: 100 usuários, 20 grupos de 10, 30 msgs/usuário, intervalo 1.0s, http://localhost:8080
+login de 100 usuários (simultâneos: 50) em 24.2s
+20 grupos criados
+100 WebSockets conectados; réplicas: {'e3d59abf5441': 100}
+
+=== Resultado ===
+mensagens enviadas: 3000 (confirmadas 3000, sem ack 0) em 33.0s -> 90.9 msg/s
+entregas: 27000/27000 esperadas (752.9/s); perdidas: 0; duplicadas: 0
+login p50/p95: 6060/6754 ms | conexão WS p95: 68 ms
+ack p50/p95/p99: 2477.2/9252.7/12367.2 ms
+fim-a-fim p50/p95/p99/máx: 2528.5/9308.1/12397.9/17098.4 ms
+CPU do gerador de carga: 30% de um núcleo (perto de 100% = o gerador é o limite)
+fila esvaziou 2.4s depois do último envio
+erros: 0 (desconexões 0); falhas de envio: 0
+arquivos: results/2r_rep3_20261121161550_latencias.csv e results/summary.csv
+RESULTADO: tudo certo
+
+--- 2 réplica(s), 20 grupos, intervalo 0.4s, repetição 1/3 ---
+Carga: 100 usuários, 20 grupos de 10, 30 msgs/usuário, intervalo 0.4s, http://localhost:8080
+login de 100 usuários (simultâneos: 50) em 22.9s
+20 grupos criados
+100 WebSockets conectados; réplicas: {'f379adc0debf': 100}
+
+=== Resultado ===
+mensagens enviadas: 3000 (confirmadas 3000, sem ack 0) em 13.1s -> 229.3 msg/s
+entregas: 27000/27000 esperadas (757.9/s); perdidas: 0; duplicadas: 0
+login p50/p95: 5665/6402 ms | conexão WS p95: 57 ms
+ack p50/p95/p99: 15042.8/24318.9/25394.1 ms
+fim-a-fim p50/p95/p99/máx: 15082.3/24346.6/25428.4/26507.5 ms
+CPU do gerador de carga: 32% de um núcleo (perto de 100% = o gerador é o limite)
+fila esvaziou 22.1s depois do último envio
+erros: 0 (desconexões 0); falhas de envio: 0
+arquivos: results/2r_rep1_20261121161709_latencias.csv e results/summary.csv
+RESULTADO: tudo certo
+
+--- 2 réplica(s), 20 grupos, intervalo 0.4s, repetição 2/3 ---
+Carga: 100 usuários, 20 grupos de 10, 30 msgs/usuário, intervalo 0.4s, http://localhost:8080
+login de 100 usuários (simultâneos: 50) em 22.3s
+20 grupos criados
+100 WebSockets conectados; réplicas: {'e3d59abf5441': 100}
+
+=== Resultado ===
+mensagens enviadas: 3000 (confirmadas 3000, sem ack 0) em 14.0s -> 214.5 msg/s
+entregas: 27000/27000 esperadas (891.6/s); perdidas: 0; duplicadas: 0
+login p50/p95: 5436/6319 ms | conexão WS p95: 119 ms
+ack p50/p95/p99: 9084.5/18744.6/21665.9 ms
+fim-a-fim p50/p95/p99/máx: 9110.8/18795.9/21671.3/23074.8 ms
+CPU do gerador de carga: 30% de um núcleo (perto de 100% = o gerador é o limite)
+fila esvaziou 15.9s depois do último envio
+erros: 0 (desconexões 0); falhas de envio: 0
+arquivos: results/2r_rep2_20261121161827_latencias.csv e results/summary.csv
+RESULTADO: tudo certo
+
+--- 2 réplica(s), 20 grupos, intervalo 0.4s, repetição 3/3 ---
+Carga: 100 usuários, 20 grupos de 10, 30 msgs/usuário, intervalo 0.4s, http://localhost:8080
+login de 100 usuários (simultâneos: 50) em 20.9s
+20 grupos criados
+100 WebSockets conectados; réplicas: {'f379adc0debf': 100}
+
+=== Resultado ===
+mensagens enviadas: 3000 (confirmadas 3000, sem ack 0) em 13.3s -> 225.4 msg/s
+entregas: 27000/27000 esperadas (889.6/s); perdidas: 0; duplicadas: 0
+login p50/p95: 5161/6036 ms | conexão WS p95: 57 ms
+ack p50/p95/p99: 8988.2/19157.5/20336.9 ms
+fim-a-fim p50/p95/p99/máx: 9015.3/19186.1/20365.4/21492.5 ms
+CPU do gerador de carga: 31% de um núcleo (perto de 100% = o gerador é o limite)
+fila esvaziou 16.7s depois do último envio
+erros: 0 (desconexões 0); falhas de envio: 0
+arquivos: results/2r_rep3_20261121161939_latencias.csv e results/summary.csv
+RESULTADO: tudo certo
+
+--- 2 réplica(s), 100 grupos, intervalo 0.4s, repetição 1/3 ---
+Carga: 100 usuários, 100 grupos de 10, 30 msgs/usuário, intervalo 0.4s, http://localhost:8080
+login de 100 usuários (simultâneos: 50) em 21.2s
+100 grupos criados
+100 WebSockets conectados; réplicas: {'e3d59abf5441': 100}
+
+=== Resultado ===
+mensagens enviadas: 3000 (confirmadas 3000, sem ack 0) em 13.5s -> 222.6 msg/s
+entregas: 27000/27000 esperadas (870.3/s); perdidas: 0; duplicadas: 0
+login p50/p95: 5320/6144 ms | conexão WS p95: 107 ms
+ack p50/p95/p99: 10233.6/19136.1/21220.1 ms
+fim-a-fim p50/p95/p99/máx: 10257.2/19170.4/21226.0/22979.1 ms
+CPU do gerador de carga: 31% de um núcleo (perto de 100% = o gerador é o limite)
+fila esvaziou 17.1s depois do último envio
+erros: 0 (desconexões 0); falhas de envio: 0
+arquivos: results/2r_rep1_20261121162050_latencias.csv e results/summary.csv
+RESULTADO: tudo certo
+
+--- 2 réplica(s), 100 grupos, intervalo 0.4s, repetição 2/3 ---
+Carga: 100 usuários, 100 grupos de 10, 30 msgs/usuário, intervalo 0.4s, http://localhost:8080
+login de 100 usuários (simultâneos: 50) em 21.4s
+100 grupos criados
+100 WebSockets conectados; réplicas: {'f379adc0debf': 100}
+
+=== Resultado ===
+mensagens enviadas: 3000 (confirmadas 3000, sem ack 0) em 12.9s -> 232.0 msg/s
+entregas: 27000/27000 esperadas (918.7/s); perdidas: 0; duplicadas: 0
+login p50/p95: 5146/5798 ms | conexão WS p95: 98 ms
+ack p50/p95/p99: 8922.4/17702.3/19053.5 ms
+fim-a-fim p50/p95/p99/máx: 8960.5/17745.6/19076.6/20454.8 ms
+CPU do gerador de carga: 31% de um núcleo (perto de 100% = o gerador é o limite)
+fila esvaziou 16.1s depois do último envio
+erros: 0 (desconexões 0); falhas de envio: 0
+arquivos: results/2r_rep2_20261121162203_latencias.csv e results/summary.csv
+RESULTADO: tudo certo
+
+--- 2 réplica(s), 100 grupos, intervalo 0.4s, repetição 3/3 ---
+Carga: 100 usuários, 100 grupos de 10, 30 msgs/usuário, intervalo 0.4s, http://localhost:8080
+login de 100 usuários (simultâneos: 50) em 21.0s
+100 grupos criados
+100 WebSockets conectados; réplicas: {'e3d59abf5441': 100}
+
+=== Resultado ===
+mensagens enviadas: 3000 (confirmadas 3000, sem ack 0) em 13.9s -> 216.4 msg/s
+entregas: 27000/27000 esperadas (872.7/s); perdidas: 0; duplicadas: 0
+login p50/p95: 5364/6199 ms | conexão WS p95: 48 ms
+ack p50/p95/p99: 9552.2/19033.4/20685.8 ms
+fim-a-fim p50/p95/p99/máx: 9575.7/19054.1/20722.9/21659.3 ms
+CPU do gerador de carga: 30% de um núcleo (perto de 100% = o gerador é o limite)
+fila esvaziou 16.7s depois do último envio
+erros: 0 (desconexões 0); falhas de envio: 0
+arquivos: results/2r_rep3_20261121162316_latencias.csv e results/summary.csv
+RESULTADO: tudo certo
+
+=================== 4 réplica(s) de Auth e de Chat ===================
+ Container chat-distribuido-postgres-chat-1 Running 
+ Container chat-distribuido-redis-1 Running 
+ Container chat-distribuido-auth-1 Running 
+ Container chat-distribuido-auth-2 Running 
+ Container chat-distribuido-chat-1 Running 
+ Container chat-distribuido-chat-2 Running 
+ Container chat-distribuido-web-1 Running 
+ Container chat-distribuido-web-2 Running 
+ Container chat-distribuido-haproxy-1 Running 
+ Container chat-distribuido-postgres-auth-1 Running 
+ Container chat-distribuido-chat-4 Creating 
+ Container chat-distribuido-auth-4 Creating 
+ Container chat-distribuido-auth-3 Creating 
+ Container chat-distribuido-chat-3 Creating 
+ Container chat-distribuido-auth-4 Created 
+ Container chat-distribuido-chat-3 Created 
+ Container chat-distribuido-chat-4 Created 
+ Container chat-distribuido-auth-3 Created 
+ Container chat-distribuido-postgres-auth-1 Waiting 
+ Container chat-distribuido-redis-1 Waiting 
+ Container chat-distribuido-postgres-chat-1 Waiting 
+ Container chat-distribuido-redis-1 Healthy 
+ Container chat-distribuido-postgres-chat-1 Healthy 
+ Container chat-distribuido-chat-3 Starting 
+ Container chat-distribuido-postgres-auth-1 Healthy 
+ Container chat-distribuido-auth-3 Starting 
+ Container chat-distribuido-chat-3 Started 
+ Container chat-distribuido-chat-4 Starting 
+ Container chat-distribuido-auth-3 Started 
+ Container chat-distribuido-auth-4 Starting 
+ Container chat-distribuido-chat-4 Started 
+ Container chat-distribuido-auth-4 Started 
+
+--- 4 réplica(s), 20 grupos, intervalo 1.0s, repetição 1/3 ---
+Carga: 100 usuários, 20 grupos de 10, 30 msgs/usuário, intervalo 1.0s, http://localhost:8080
+login de 100 usuários (simultâneos: 50) em 25.4s
+20 grupos criados
+100 WebSockets conectados; réplicas: {'766918b60b9b': 25, 'ddb79c0a59d7': 25, 'e3d59abf5441': 25, 'f379adc0debf': 25}
+
+=== Resultado ===
+mensagens enviadas: 3000 (confirmadas 3000, sem ack 0) em 33.0s -> 91.0 msg/s
+entregas: 27000/27000 esperadas (818.4/s); perdidas: 0; duplicadas: 0
+login p50/p95: 6250/7582 ms | conexão WS p95: 71 ms
+ack p50/p95/p99: 147.0/1056.5/1851.9 ms
+fim-a-fim p50/p95/p99/máx: 167.5/1112.7/1982.6/3230.3 ms
+CPU do gerador de carga: 45% de um núcleo (perto de 100% = o gerador é o limite)
+fila esvaziou 0.0s depois do último envio
+erros: 0 (desconexões 0); falhas de envio: 0
+arquivos: results/4r_rep1_20261121162446_latencias.csv e results/summary.csv
+RESULTADO: tudo certo
+
+--- 4 réplica(s), 20 grupos, intervalo 1.0s, repetição 2/3 ---
+Carga: 100 usuários, 20 grupos de 10, 30 msgs/usuário, intervalo 1.0s, http://localhost:8080
+login de 100 usuários (simultâneos: 50) em 24.9s
+20 grupos criados
+100 WebSockets conectados; réplicas: {'ddb79c0a59d7': 25, 'f379adc0debf': 25, 'e3d59abf5441': 25, '766918b60b9b': 25}
+
+=== Resultado ===
+mensagens enviadas: 3000 (confirmadas 3000, sem ack 0) em 33.2s -> 90.2 msg/s
+entregas: 27000/27000 esperadas (811.9/s); perdidas: 0; duplicadas: 0
+login p50/p95: 5908/8250 ms | conexão WS p95: 38 ms
+ack p50/p95/p99: 143.5/725.1/1128.8 ms
+fim-a-fim p50/p95/p99/máx: 165.2/760.2/1172.6/2075.4 ms
+CPU do gerador de carga: 48% de um núcleo (perto de 100% = o gerador é o limite)
+fila esvaziou 0.0s depois do último envio
+erros: 0 (desconexões 0); falhas de envio: 0
+arquivos: results/4r_rep2_20261121162605_latencias.csv e results/summary.csv
+RESULTADO: tudo certo
+
+--- 4 réplica(s), 20 grupos, intervalo 1.0s, repetição 3/3 ---
+Carga: 100 usuários, 20 grupos de 10, 30 msgs/usuário, intervalo 1.0s, http://localhost:8080
+login de 100 usuários (simultâneos: 50) em 23.5s
+20 grupos criados
+100 WebSockets conectados; réplicas: {'766918b60b9b': 25, 'e3d59abf5441': 25, 'f379adc0debf': 25, 'ddb79c0a59d7': 25}
+
+=== Resultado ===
+mensagens enviadas: 3000 (confirmadas 3000, sem ack 0) em 33.3s -> 90.1 msg/s
+entregas: 27000/27000 esperadas (810.7/s); perdidas: 0; duplicadas: 0
+login p50/p95: 5968/7499 ms | conexão WS p95: 58 ms
+ack p50/p95/p99: 77.8/434.5/733.2 ms
+fim-a-fim p50/p95/p99/máx: 90.6/462.4/745.5/1175.5 ms
+CPU do gerador de carga: 44% de um núcleo (perto de 100% = o gerador é o limite)
+fila esvaziou 0.0s depois do último envio
+erros: 0 (desconexões 0); falhas de envio: 0
+arquivos: results/4r_rep3_20261121162723_latencias.csv e results/summary.csv
+RESULTADO: tudo certo
+
+--- 4 réplica(s), 20 grupos, intervalo 0.4s, repetição 1/3 ---
+Carga: 100 usuários, 20 grupos de 10, 30 msgs/usuário, intervalo 0.4s, http://localhost:8080
+login de 100 usuários (simultâneos: 50) em 24.3s
+20 grupos criados
+100 WebSockets conectados; réplicas: {'e3d59abf5441': 25, 'ddb79c0a59d7': 25, 'f379adc0debf': 25, '766918b60b9b': 25}
+
+=== Resultado ===
+mensagens enviadas: 3000 (confirmadas 3000, sem ack 0) em 13.2s -> 227.9 msg/s
+entregas: 27000/27000 esperadas (1139.9/s); perdidas: 0; duplicadas: 0
+login p50/p95: 6062/7480 ms | conexão WS p95: 113 ms
+ack p50/p95/p99: 6025.0/11191.1/12036.5 ms
+fim-a-fim p50/p95/p99/máx: 6085.4/11237.3/12068.7/13017.6 ms
+CPU do gerador de carga: 62% de um núcleo (perto de 100% = o gerador é o limite)
+fila esvaziou 10.2s depois do último envio
+erros: 0 (desconexões 0); falhas de envio: 0
+arquivos: results/4r_rep1_20261121162839_latencias.csv e results/summary.csv
+RESULTADO: tudo certo
+
+--- 4 réplica(s), 20 grupos, intervalo 0.4s, repetição 2/3 ---
+Carga: 100 usuários, 20 grupos de 10, 30 msgs/usuário, intervalo 0.4s, http://localhost:8080
+login de 100 usuários (simultâneos: 50) em 24.0s
+20 grupos criados
+100 WebSockets conectados; réplicas: {'f379adc0debf': 25, '766918b60b9b': 25, 'e3d59abf5441': 25, 'ddb79c0a59d7': 25}
+
+=== Resultado ===
+mensagens enviadas: 3000 (confirmadas 3000, sem ack 0) em 13.3s -> 226.0 msg/s
+entregas: 27000/27000 esperadas (1094.7/s); perdidas: 0; duplicadas: 0
+login p50/p95: 6134/7116 ms | conexão WS p95: 79 ms
+ack p50/p95/p99: 5952.5/11812.6/12916.5 ms
+fim-a-fim p50/p95/p99/máx: 6017.6/11863.9/12942.8/14132.4 ms
+CPU do gerador de carga: 62% de um núcleo (perto de 100% = o gerador é o limite)
+fila esvaziou 11.1s depois do último envio
+erros: 0 (desconexões 0); falhas de envio: 0
+arquivos: results/4r_rep2_20261121162947_latencias.csv e results/summary.csv
+RESULTADO: tudo certo
+
+--- 4 réplica(s), 20 grupos, intervalo 0.4s, repetição 3/3 ---
+Carga: 100 usuários, 20 grupos de 10, 30 msgs/usuário, intervalo 0.4s, http://localhost:8080
+login de 100 usuários (simultâneos: 50) em 25.1s
+20 grupos criados
+100 WebSockets conectados; réplicas: {'ddb79c0a59d7': 25, 'f379adc0debf': 25, 'e3d59abf5441': 25, '766918b60b9b': 25}
+
+=== Resultado ===
+mensagens enviadas: 3000 (confirmadas 3000, sem ack 0) em 13.5s -> 222.7 msg/s
+entregas: 27000/27000 esperadas (1076.7/s); perdidas: 0; duplicadas: 0
+login p50/p95: 6232/7511 ms | conexão WS p95: 58 ms
+ack p50/p95/p99: 6511.1/12515.8/13773.6 ms
+fim-a-fim p50/p95/p99/máx: 6575.1/12533.6/13801.2/14329.9 ms
+CPU do gerador de carga: 61% de um núcleo (perto de 100% = o gerador é o limite)
+fila esvaziou 11.2s depois do último envio
+erros: 0 (desconexões 0); falhas de envio: 0
+arquivos: results/4r_rep3_20261121163055_latencias.csv e results/summary.csv
+RESULTADO: tudo certo
+
+--- 4 réplica(s), 100 grupos, intervalo 0.4s, repetição 1/3 ---
+Carga: 100 usuários, 100 grupos de 10, 30 msgs/usuário, intervalo 0.4s, http://localhost:8080
+login de 100 usuários (simultâneos: 50) em 24.6s
+100 grupos criados
+100 WebSockets conectados; réplicas: {'766918b60b9b': 25, 'ddb79c0a59d7': 25, 'f379adc0debf': 25, 'e3d59abf5441': 25}
+
+=== Resultado ===
+mensagens enviadas: 3000 (confirmadas 3000, sem ack 0) em 13.2s -> 227.0 msg/s
+entregas: 27000/27000 esperadas (1020.6/s); perdidas: 0; duplicadas: 0
+login p50/p95: 6276/7468 ms | conexão WS p95: 152 ms
+ack p50/p95/p99: 6913.1/13020.7/14128.8 ms
+fim-a-fim p50/p95/p99/máx: 6998.3/13069.0/14188.7/15526.0 ms
+CPU do gerador de carga: 54% de um núcleo (perto de 100% = o gerador é o limite)
+fila esvaziou 12.7s depois do último envio
+erros: 0 (desconexões 0); falhas de envio: 0
+arquivos: results/4r_rep1_20261121163204_latencias.csv e results/summary.csv
+RESULTADO: tudo certo
+
+--- 4 réplica(s), 100 grupos, intervalo 0.4s, repetição 2/3 ---
+Carga: 100 usuários, 100 grupos de 10, 30 msgs/usuário, intervalo 0.4s, http://localhost:8080
+login de 100 usuários (simultâneos: 50) em 28.4s
+100 grupos criados
+100 WebSockets conectados; réplicas: {'ddb79c0a59d7': 25, 'f379adc0debf': 25, '766918b60b9b': 25, 'e3d59abf5441': 25}
+
+=== Resultado ===
+mensagens enviadas: 3000 (confirmadas 3000, sem ack 0) em 13.8s -> 216.7 msg/s
+entregas: 27000/27000 esperadas (1015.3/s); perdidas: 0; duplicadas: 0
+login p50/p95: 6577/10527 ms | conexão WS p95: 54 ms
+ack p50/p95/p99: 6580.8/12266.3/14130.0 ms
+fim-a-fim p50/p95/p99/máx: 6678.8/12346.0/14157.7/15527.1 ms
+CPU do gerador de carga: 58% de um núcleo (perto de 100% = o gerador é o limite)
+fila esvaziou 12.5s depois do último envio
+erros: 0 (desconexões 0); falhas de envio: 0
+arquivos: results/4r_rep2_20261121163317_latencias.csv e results/summary.csv
+RESULTADO: tudo certo
+
+--- 4 réplica(s), 100 grupos, intervalo 0.4s, repetição 3/3 ---
+Carga: 100 usuários, 100 grupos de 10, 30 msgs/usuário, intervalo 0.4s, http://localhost:8080
+login de 100 usuários (simultâneos: 50) em 42.4s
+100 grupos criados
+100 WebSockets conectados; réplicas: {'e3d59abf5441': 25, '766918b60b9b': 25, 'f379adc0debf': 25, 'ddb79c0a59d7': 25}
+
+=== Resultado ===
+mensagens enviadas: 3000 (confirmadas 3000, sem ack 0) em 13.4s -> 224.4 msg/s
+entregas: 27000/27000 esperadas (1125.9/s); perdidas: 0; duplicadas: 0
+login p50/p95: 10379/14264 ms | conexão WS p95: 55 ms
+ack p50/p95/p99: 5887.7/11381.8/12623.0 ms
+fim-a-fim p50/p95/p99/máx: 5987.1/11452.6/12639.6/14310.6 ms
+CPU do gerador de carga: 63% de um núcleo (perto de 100% = o gerador é o limite)
+fila esvaziou 10.4s depois do último envio
+erros: 0 (desconexões 0); falhas de envio: 0
+arquivos: results/4r_rep3_20261121163434_latencias.csv e results/summary.csv
+RESULTADO: tudo certo
+
+Restaurando 2 réplicas de Auth e de Chat...
+ Container chat-distribuido-chat-1 Running 
+ Container chat-distribuido-chat-2 Running 
+ Container chat-distribuido-web-1 Running 
+ Container chat-distribuido-web-2 Running 
+ Container chat-distribuido-haproxy-1 Running 
+ Container chat-distribuido-postgres-auth-1 Running 
+ Container chat-distribuido-postgres-chat-1 Running 
+ Container chat-distribuido-redis-1 Running 
+ Container chat-distribuido-auth-1 Running 
+ Container chat-distribuido-auth-2 Running 
+ Container chat-distribuido-auth-3 Stopping 
+ Container chat-distribuido-auth-4 Stopping 
+ Container chat-distribuido-chat-3 Stopping 
+ Container chat-distribuido-chat-4 Stopping 
+ Container chat-distribuido-auth-3 Stopped 
+ Container chat-distribuido-auth-3 Removing 
+ Container chat-distribuido-auth-4 Stopped 
+ Container chat-distribuido-auth-4 Removing 
+ Container chat-distribuido-auth-3 Removed 
+ Container chat-distribuido-auth-4 Removed 
+ Container chat-distribuido-chat-4 Stopped 
+ Container chat-distribuido-chat-4 Removing 
+ Container chat-distribuido-chat-3 Stopped 
+ Container chat-distribuido-chat-3 Removing 
+ Container chat-distribuido-chat-4 Removed 
+ Container chat-distribuido-chat-3 Removed 
+ Container chat-distribuido-redis-1 Waiting 
+ Container chat-distribuido-postgres-auth-1 Waiting 
+ Container chat-distribuido-postgres-chat-1 Waiting 
+ Container chat-distribuido-redis-1 Healthy 
+ Container chat-distribuido-postgres-auth-1 Healthy 
+ Container chat-distribuido-postgres-chat-1 Healthy 
+Concluído. Resultados em /home/fernando/Sistema-de-Chat-Distribuido/tests/results/summary.csv
