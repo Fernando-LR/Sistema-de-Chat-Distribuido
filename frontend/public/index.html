@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chat Distribuído</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+  <script src="vendor/alpine.min.js" defer></script>
+</head>
+<body>
+  <main x-data="chatApp" x-cloak>
+
+    <!-- Entrada: login e cadastro -->
+    <template x-if="!session">
+      <section class="auth">
+        <h1>Chat Distribuído</h1>
+        <p class="subtitle">Sistemas Distribuídos · CEFET-MG</p>
+
+        <div class="tabs" role="tablist">
+          <button type="button" role="tab" :aria-selected="mode === 'login'" :class="{ active: mode === 'login' }"
+                  @click="setMode('login')">Entrar</button>
+          <button type="button" role="tab" :aria-selected="mode === 'register'" :class="{ active: mode === 'register' }"
+                  @click="setMode('register')">Criar conta</button>
+        </div>
+
+        <p class="notice" x-show="notice" x-text="notice"></p>
+
+        <form @submit.prevent="submit" novalidate>
+          <label for="username">Nome de usuário</label>
+          <input id="username" name="username" x-model.trim="username" autocomplete="username"
+                 autocapitalize="none" spellcheck="false" maxlength="32" required>
+
+          <label for="password">Senha</label>
+          <input id="password" name="password" type="password" x-model="password" maxlength="64" required
+                 :autocomplete="mode === 'login' ? 'current-password' : 'new-password'">
+          <p class="hint" x-show="mode === 'register'">Usuário: 3 a 32 caracteres (letras, números, ponto, hífen e sublinhado). Senha: 6 a 64.</p>
+
+          <p class="error" role="alert" x-show="error" x-text="error"></p>
+
+          <button class="primary" type="submit" :disabled="busy">
+            <span x-text="busy ? 'Aguarde…' : (mode === 'login' ? 'Entrar' : 'Criar conta e entrar')"></span>
+          </button>
+        </form>
+      </section>
+    </template>
+
+    <!-- Área logada (as conversas entram na P4.T3) -->
+    <template x-if="session">
+      <section class="shell">
+        <header class="topbar">
+          <strong>Chat Distribuído</strong>
+          <span class="who">
+            <span x-text="session.username"></span>
+            <button type="button" class="link" @click="logout()">Sair</button>
+          </span>
+        </header>
+        <div class="placeholder">
+          <p>Você está autenticado como <strong x-text="session.username"></strong>.</p>
+          <p class="hint">A sessão expira às <span x-text="expiresAtLabel"></span>. A lista de conversas e as mensagens chegam na próxima etapa.</p>
+        </div>
+      </section>
+    </template>
+
+  </main>
+</body>
+</html>

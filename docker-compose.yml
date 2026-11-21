@@ -83,6 +83,16 @@ services:
       retries: 10
     restart: unless-stopped
 
+  web:
+    build: ./frontend
+    deploy:
+      replicas: 2
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
   haproxy:
     image: haproxy:3.0-alpine
     ports:
