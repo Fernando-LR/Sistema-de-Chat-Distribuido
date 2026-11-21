@@ -23,7 +23,7 @@ Cliente (navegador) → HAProxy → N réplicas de Auth e N réplicas de Chat (F
 - Testes de carga e demonstração na mesma máquina, na tomada e em modo desempenho
 
 ## Estado atual
-Discovery concluída em 19/11/2026 (decisões D-001 a D-025 em DECISIONS.md). Fases P0 a P3 concluídas e verificadas em 20/11: backend completo (Auth, Chat, Redis Streams entre réplicas, replay por `seq`, falha de réplica testada). Próxima fase: front-end (P4). Ambiente: Ubuntu 24.04 em WSL2, Docker Engine e Compose.
+Discovery concluída em 19/11/2026 (decisões D-001 a D-027 em DECISIONS.md). Fases P0 a P3 concluídas em 20/11 (backend completo) e P4 concluída em 21/11 (front-end em Alpine.js: login, conversas, tempo real com reconexão e `sync`, responsivo, indicador de réplica; validado no navegador, incluindo queda de réplicas). Próxima fase: P5 (testes de integração, carga e experimentos com 1, 2 e 4 réplicas). Ambiente: Ubuntu 24.04 em WSL2, Docker Engine e Compose.
 
 ## Handoff
 O estado detalhado de cada sessão fica em **HANDOFF.md**, atualizado ao final de cada fase.

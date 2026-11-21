@@ -1,15 +1,16 @@
 # ROADMAP.md — Sistema de Chat Distribuído
 
-Última atualização: 20/11/2026 (fim da P3). Entrega e apresentação: **segunda, 30/11/2026**.
+Última atualização: 21/11/2026 (fim da P4). Entrega e apresentação: **segunda, 30/11/2026**.
 Datas são **estimativas**, não compromissos. Os IDs são estáveis: novas tarefas ganham novos IDs, sem renumerar.
 
 Status: Not started · Ready · In progress · Blocked · Completed · Deferred · Cancelled.
 Prioridade: Crítica (bloqueia o resto) · Alta · Média · Baixa.
 
 ## Resumo de progresso
-- Concluído: **P0, P1, P2 e P3 inteiras**, com 3 dias de folga sobre o calendário. Auth completo (20 testes unitários); Chat com REST, WebSocket, distribuição por Redis Streams e replay por `seq` (50 testes unitários); testes pela borda em `tests/` (`ws_smoke.py`, `ws_cross.py`, `ws_failover.py`).
+- Concluído: **P0, P1, P2, P3 e P4 inteiras** (a P4 estava prevista para Qua 25 e terminou em Sáb 21: vários dias de folga). Auth completo (20 testes unitários); Chat com REST, WebSocket, distribuição por Redis Streams e replay por `seq` (50 testes unitários); testes pela borda em `tests/` (`ws_smoke.py`, `ws_cross.py`, `ws_failover.py`).
 - Medição da P3: recuperação de uma réplica derrubada em **10,8 s** com o HAProxy original; **2,7 a 2,9 s** (3 rodadas, 1 tentativa cada) depois do ajuste de timeouts e health checks (D-025).
-- Ativo: **P4.T1** (contêiner estático do front-end). Em seguida: P4.T2 a P4.T5.
+- Front-end (P4): Alpine.js sem build, tempo real por WebSocket com reconexão, `sync` e deduplicação; responsivo; indicador de réplica. Validado pelo autor no navegador em 21/11, incluindo queda de réplica.
+- Ativo: **P5.T1** (testes de integração). Em seguida: P5.T2 a P5.T5 (carga e experimentos).
 - Bloqueado: nada.
 - Calendário: Qui 19, Sex 20, Sáb 21, Dom 22, Seg 23, Ter 24, Qua 25, Qui 26, Sex 27, Sáb 28, Dom 29, **Seg 30**.
 
@@ -69,11 +70,11 @@ Cortar nesta ordem: S1 a S5 (opcionais) → P6.T4 (escala dinâmica) → polimen
 
 | ID | Tarefa | Depende | Entrega / verificação | Status |
 |---|---|---|---|---|
-| P4.T1 | Contêiner estático (nginx) para o front e rota `/` no HAProxy | P0.T3 | Página carrega pela mesma origem | Not started |
-| P4.T2 | Telas de registro e login (guarda o JWT) | P1.T3, P4.T1 | Login funciona pelo navegador | Not started |
-| P4.T3 | Lista de conversas; criar 1:1 e grupo (busca de usuários) | P2.T3 | Fluxos completos na interface | Not started |
-| P4.T4 | Área de mensagens via WebSocket; reconexão com backoff; `sync` com cursores por conversa ao reconectar (e recarregar a lista de conversas); deduplicação por `(conversation_id, seq)`; envio com UUID | P2.T4, P3.T3 | Mensagens em tempo real e sobrevivem a queda | Not started |
-| P4.T5 | CSS responsivo e indicador da réplica (RF-15) | P4.T4 | Usável em tela pequena; réplica visível | Not started |
+| P4.T1 | Contêiner estático (nginx) para o front e rota `/` no HAProxy | P0.T3 | Página carrega pela mesma origem (evidência: serviço `web` com 2 réplicas e healthcheck atrás do HAProxy, `localhost:8080` serve a página; autor, 21/11) | Completed |
+| P4.T2 | Telas de registro e login (guarda o JWT) | P1.T3, P4.T1 | Login funciona pelo navegador (evidência: autor fez os 6 passos de teste em `localhost:8080`, 21/11; sessão em `sessionStorage`; 401 volta ao login) | Completed |
+| P4.T3 | Lista de conversas; criar 1:1 e grupo (busca de usuários) | P2.T3 | Fluxos completos na interface (evidência: os 6 passos de teste passaram no navegador do autor, 21/11) | Completed |
+| P4.T4 | Área de mensagens via WebSocket; reconexão com backoff; `sync` com cursores por conversa ao reconectar (e recarregar a lista de conversas); deduplicação por `(conversation_id, seq)`; envio com UUID | P2.T4, P3.T3 | Mensagens em tempo real e sobrevivem a queda (evidência: autor, 21/11, com duas janelas em réplicas diferentes: mensagens em tempo real, contador de não lidas, `docker stop` de uma réplica e das duas, reconexão e recebimento do que faltou, mensagem escrita offline enviada ao reconectar, "carregar mensagens anteriores" numa conversa longa. Testes automáticos no navegador, com servidor simulado: 9 cenários) | Completed |
+| P4.T5 | CSS responsivo e indicador da réplica (RF-15) | P4.T4 | Usável em tela pequena; réplica visível (evidência: autor conferiu no modo celular do navegador e em 800 px, 21/11; indicador também no cabeçalho da conversa no celular; sem rolagem horizontal de 320 a 1100 px nos testes automáticos) | Completed |
 
 ## P5 — Testes e experimentos (Qua 25 – Sex 27) · Alta
 

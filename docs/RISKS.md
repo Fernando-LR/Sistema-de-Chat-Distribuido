@@ -1,6 +1,6 @@
 # RISKS.md — Riscos, suposições e questões em aberto
 
-Última atualização: 20/11/2026 (fim da P3). Probabilidade (P) e impacto (I): B/M/A.
+Última atualização: 21/11/2026 (fim da P4). Probabilidade (P) e impacto (I): B/M/A.
 
 ## Riscos
 
@@ -24,6 +24,9 @@
 | R-16 | Professora sem acesso ao repositório privado no dia da entrega | M | A | Convidá-la como colaboradora cedo; conferir o acesso (P8.T4); plano B: tornar o repositório público na entrega ou anexar um .zip |
 | R-17 | Usuários em réplicas diferentes não se recebiam (resolvido na P3: Redis Streams + `sync`, testado com 2 e 4 réplicas). Resta: o token não é revalidado em conexões WebSocket longas (expira em 60 min, mas a conexão continua aberta) | B | M | Aceitar no escopo; o cliente reautentica ao reconectar; registrar a limitação no relatório |
 | R-18 | O Redis é ponto único de falha: se cair, cada réplica só entrega às suas próprias conexões e as demais recuperam pelo `sync` ao reconectar | M | M | Fallback local implementado (D-024); documentar como SPOF no relatório; demonstração opcional (S4) |
+
+| R-19 | Conversa criada por outra pessoa só aparece para o destinatário na próxima mensagem ou ao recarregar a lista (não há evento de "conversa nova") | M | B | Aceitar; a lista é recarregada a cada reconexão e quando chega mensagem de conversa desconhecida; registrar como limitação. Opcional: evento `conversation` no WebSocket |
+| R-20 | Token expira em 60 min e não há refresh token: a sessão volta ao login | B | B | Aceito no escopo (S5 é opcional); o cliente trata o 401 voltando ao login; demonstração dura 10 a 15 min |
 
 ## Suposições
 

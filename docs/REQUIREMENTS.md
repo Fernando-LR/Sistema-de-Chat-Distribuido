@@ -1,6 +1,6 @@
 # REQUIREMENTS.md — Sistema de Chat Distribuído
 
-Última atualização: 20/11/2026 (fim da P3). Prioridade: Must (obrigatório), Should (importante), Could (opcional). Fonte E = enunciado; D = decisão (ver DECISIONS.md).
+Última atualização: 21/11/2026 (fim da P4). Prioridade: Must (obrigatório), Should (importante), Could (opcional). Fonte E = enunciado; D = decisão (ver DECISIONS.md).
 Metas numéricas marcadas com (*) são **suposições a calibrar** após a primeira medição; não são exigência da professora.
 
 ## Requisitos funcionais
@@ -13,15 +13,15 @@ Metas numéricas marcadas com (*) são **suposições a calibrar** após a prime
 | RF-04 | Criar conversa 1:1 (única por par de usuários) | Must | E | Segunda criação para o mesmo par devolve a conversa existente |
 | RF-05 | Criar grupo (nome, participantes) e listar membros | Must | E | Grupo persistido com nome, membros e data de criação |
 | RF-06 | Enviar mensagem a uma conversa (1:1 ou grupo) via WebSocket | Must | E | Mensagem persistida com conversa, remetente, texto e data/hora |
-| RF-07 | Entregar a mensagem em tempo real a todos os membros conectados, em qualquer réplica | Must | E, D-002 | Dois usuários em réplicas diferentes recebem a mensagem sem recarregar a página |
+| RF-07 | Entregar a mensagem em tempo real a todos os membros conectados, em qualquer réplica | Must | E, D-002 | Dois usuários em réplicas diferentes recebem a mensagem sem recarregar a página (verificado no navegador em 21/11) |
 | RF-08 | Persistir todas as mensagens no banco | Must | E | Mensagem sobrevive a reinício de réplicas e do banco |
 | RF-09 | Histórico paginado por conversa | Must | E | Retorna mensagens em ordem, em páginas |
 | RF-10 | Listar as conversas do usuário (com última mensagem) | Must | E | Lista coerente com as conversas das quais o usuário é membro |
-| RF-11 | Reconexão automática do cliente e recuperação de mensagens perdidas pelo último `seq` recebido de cada conversa | Must | D-013 | Após derrubar a réplica, o cliente reconecta, envia `sync` com o último `seq` de cada conversa (D-023) e recebe tudo que perdeu, sem duplicatas |
+| RF-11 | Reconexão automática do cliente e recuperação de mensagens perdidas pelo último `seq` recebido de cada conversa | Must | D-013 | Após derrubar a réplica, o cliente reconecta, envia `sync` com o último `seq` de cada conversa (D-023) e recebe tudo que perdeu, sem duplicatas (verificado no navegador em 21/11, derrubando uma e as duas réplicas) |
 | RF-12 | Idempotência no envio (UUID gerado pelo cliente) | Must | D-013 | Reenvio da mesma mensagem não cria duplicata |
 | RF-13 | Autorização: somente membros leem e enviam em uma conversa | Must | D | Não membro recebe 403 e nenhum evento |
-| RF-14 | Front-end responsivo: login, lista de conversas, área de mensagens, criar conversa/grupo | Must | E, D-010 | Usável em tela de desktop e de celular |
-| RF-15 | Indicador visível da réplica que atendeu o usuário | Should | D-014 | Interface mostra o identificador da réplica (útil na demonstração) |
+| RF-14 | Front-end responsivo: login, lista de conversas, área de mensagens, criar conversa/grupo | Must | E, D-010 | Usável em tela de desktop e de celular (verificado em 21/11: desktop, 800 px e modo celular; sem rolagem horizontal de 320 a 1100 px nos testes automáticos) |
+| RF-15 | Indicador visível da réplica que atendeu o usuário | Should | D-014 | Interface mostra o identificador da réplica (útil na demonstração) (verificado em 21/11: aparece na lista e, no celular, no cabeçalho da conversa; muda quando o cliente reconecta em outra réplica) |
 | RF-16 | Confirmações de entrega/leitura (ticks) | Could | D-013 | Fora do escopo mínimo |
 
 ## Requisitos não funcionais
