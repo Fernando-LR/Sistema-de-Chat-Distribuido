@@ -193,6 +193,10 @@ async def main(a):
         groups = await create_groups(http, users, a, run)
         print(f"{len(groups)} grupos criados")
 
+    # Deixa a CPU e os health checks do HAProxy se acalmarem depois da rajada de logins (bcrypt),
+    # para os WebSockets não serem distribuídos enquanto uma réplica está marcada como DOWN.
+    await asyncio.sleep(a.settle)
+
     socks = [None] * a.users
     sem = asyncio.Semaphore(25)
 
@@ -205,15 +209,20 @@ async def main(a):
     readers = [asyncio.create_task(reader(u, socks[u.idx], st)) for u in users]
 
     t_start = time.perf_counter()
+    cpu_start = time.process_time()
     await asyncio.gather(*(sender(u, socks[u.idx], st, a) for u in users))
     t_end_send = time.perf_counter()
 
     acked = {c: s for c, s in st.sent.items()}
     expected = sum(len(groups_by_id(groups)[s.group]) - 1 for s in acked.values())
     deadline = time.perf_counter() + a.drain
-    while time.perf_counter() < deadline and len(st.deliveries) < expected:
+    # espera a fila esvaziar: todos os acks e todas as entregas esperadas (de todas as mensagens enviadas)
+    while time.perf_counter() < deadline and (
+        len(st.deliveries) < expected or any(s.ack_ms is None for s in st.sent.values())
+    ):
         await asyncio.sleep(0.2)
     t_done = time.perf_counter()
+    gen_cpu = (time.process_time() - cpu_start) / max(1e-9, t_done - t_start) * 100  # ~100 = gerador saturado
 
     st.closing = True
     for w in socks:
@@ -242,7 +251,7 @@ async def main(a):
         "tag": a.tag, "rep": a.rep, "run": run, "users": a.users, "groups": a.groups, "group_size": a.group_size,
         "interval_s": a.interval, "sent": sent, "acked": len(acks), "no_ack": no_ack,
         "expected_deliveries": expected_acked, "delivered": delivered, "lost": lost, "duplicates": st.dups,
-        "errors": len(st.errors), "disconnects": st.disconnects,
+        "errors": len(st.errors), "disconnects": st.disconnects, "drain_s": round(t_done - t_end_send, 1), "gen_cpu_pct": round(gen_cpu),
         "send_per_s": round(sent / send_window, 1), "deliveries_per_s": round(delivered / deliver_window, 1),
         "login_p50_ms": round(pct(logins, 50)), "login_p95_ms": round(pct(logins, 95)),
         "connect_p95_ms": round(pct(st.connect_ms, 95)),
@@ -273,6 +282,8 @@ async def main(a):
     print(f"login p50/p95: {row['login_p50_ms']}/{row['login_p95_ms']} ms | conexão WS p95: {row['connect_p95_ms']} ms")
     print(f"ack p50/p95/p99: {row['ack_p50_ms']}/{row['ack_p95_ms']}/{row['ack_p99_ms']} ms")
     print(f"fim-a-fim p50/p95/p99/máx: {row['e2e_p50_ms']}/{row['e2e_p95_ms']}/{row['e2e_p99_ms']}/{row['e2e_max_ms']} ms")
+    print(f"CPU do gerador de carga: {round(gen_cpu)}% de um núcleo (perto de 100% = o gerador é o limite)")
+    print(f"fila esvaziou {row['drain_s']}s depois do último envio")
     print(f"erros: {len(st.errors)} (desconexões {st.disconnects}); falhas de envio: {st.send_fail}")
     for e in st.errors[:5]:
         print("  erro:", e)
@@ -294,7 +305,8 @@ if __name__ == "__main__":
     p.add_argument("--msgs", type=int, default=20, help="mensagens por usuário")
     p.add_argument("--interval", type=float, default=1.0, help="intervalo médio entre mensagens de um usuário (s)")
     p.add_argument("--login-concurrency", type=int, default=100)
-    p.add_argument("--drain", type=float, default=10.0, help="espera máxima pelas últimas entregas (s)")
+    p.add_argument("--settle", type=float, default=8.0, help="pausa entre a preparação (logins) e a abertura dos WebSockets (s)")
+    p.add_argument("--drain", type=float, default=60.0, help="espera máxima pelos últimos acks e entregas, depois do último envio (s)")
     p.add_argument("--tag", default="teste", help="rótulo do cenário, ex.: 1r, 2r, 4r")
     p.add_argument("--rep", type=int, default=1, help="número da repetição")
     p.add_argument("--out", default="results")
