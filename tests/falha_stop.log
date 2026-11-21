@@ -1,0 +1,19 @@
+Falha sob carga: 100 usuários, 20 grupos, 50 msgs/usuário, intervalo 1.0s, modo stop
+100 clientes conectados; réplicas: {'f379adc0debf': 50, '584d5b7edde0': 50}
+[t=  15.0s] derrubando a réplica 584d5b7edde0 (50 conexões; distribuição {'584d5b7edde0': 50, 'f379adc0debf': 50}) com docker stop
+[t=  15.8s] docker stop terminou (rc=0) em 0.8s
+[t=  36.2s] réplica 584d5b7edde0 religada (rc=0)
+[t=  55.6s] último envio feito
+
+=== Resultado ===
+mensagens: 5000 enviadas, 0 sem ack no fim
+entregas esperadas 45000: 44502 ao vivo + 498 recuperadas pelo sync; faltando antes do sync final: 0; perdidas de vez: 0
+repetições descartadas pelo cliente (at-least-once): 1
+clientes que caíram: 50 | tempo de recuperação p50/p95/máx: 2.4/2.7/2.74 s | falhas de conexão durante o backoff: 0
+ack p50/p95/máx: 7.3/23.1/2897.1 ms | fim-a-fim p50/p95/máx: 8.7/30.1/2908.9 ms
+
+entregas por segundo ao redor da queda (t=15s):
+  seg:    -3   -2   -1   +0   +1   +2   +3   +4   +5   +6   +7   +8   +9  +10  +11  +12
+  ent.:  882  909  828  523  491  980 1588  900  882  927  900  918  864  864  891  891
+arquivos: results/falha_stop_20261121202032_linha_do_tempo.csv e results/falha_summary.csv
+RESULTADO: nenhuma mensagem perdida de vez
