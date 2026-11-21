@@ -12,13 +12,15 @@ from .deps import CurrentUser, decode_token
 from .events import publish_message
 from .hub import manager
 from .messages import ClientMsgIdReused, save_message
-from .models import Member
+from .models import Member, Message
 from .schemas import MessageIn, MessageOut
 
 log = logging.getLogger("chat.ws")
 router = APIRouter()
 
 AUTH_TIMEOUT = 5  # segundos para o cliente enviar o token após conectar
+SYNC_PER_CONV = 200  # máximo de mensagens devolvidas por conversa em cada sync
+SYNC_MAX_CONVS = 100  # máximo de conversas por pedido de sync
 
 
 async def _error(ws: WebSocket, code: str, detail: str, client_msg_id=None) -> None:
@@ -63,6 +65,49 @@ async def _handle_send(ws: WebSocket, user: CurrentUser, data: dict) -> None:
         await publish_message(out, member_ids)
 
 
+async def _handle_sync(ws: WebSocket, user: CurrentUser, data: dict) -> None:
+    """Replay na reconexão (RF-11): o cliente informa o último seq que viu em cada
+    conversa e recebe do PostgreSQL tudo o que veio depois."""
+    cursors = data.get("cursors")
+    try:
+        if not isinstance(cursors, dict) or len(cursors) > SYNC_MAX_CONVS:
+            raise ValueError
+        wanted = {int(k): int(v) for k, v in cursors.items()}
+        if any(v < 0 for v in wanted.values()):
+            raise ValueError
+    except (TypeError, ValueError):
+        await _error(ws, "bad_request", "cursors inválido")
+        return
+
+    messages: list[dict] = []
+    truncated: list[int] = []
+    if wanted:
+        async with SessionLocal() as session:
+            allowed = set(
+                (
+                    await session.scalars(
+                        select(Member.conversation_id).where(
+                            Member.user_id == user.id, Member.conversation_id.in_(list(wanted))
+                        )
+                    )
+                ).all()
+            )  # conversas de que o usuário não participa são ignoradas
+            for conv_id in sorted(allowed):
+                rows = (
+                    await session.scalars(
+                        select(Message)
+                        .where(Message.conversation_id == conv_id, Message.seq > wanted[conv_id])
+                        .order_by(Message.seq.asc())
+                        .limit(SYNC_PER_CONV + 1)
+                    )
+                ).all()
+                if len(rows) > SYNC_PER_CONV:
+                    truncated.append(conv_id)
+                    rows = rows[:SYNC_PER_CONV]
+                messages.extend(MessageOut.model_validate(m).model_dump(mode="json") for m in rows)
+    await ws.send_json({"type": "sync", "messages": messages, "truncated": truncated})
+
+
 @router.websocket("/ws")
 async def websocket_endpoint(ws: WebSocket) -> None:
     await ws.accept()
@@ -93,6 +138,8 @@ async def websocket_endpoint(ws: WebSocket) -> None:
             kind = data.get("type") if isinstance(data, dict) else None
             if kind == "send":
                 await _handle_send(ws, user, data)
+            elif kind == "sync":
+                await _handle_sync(ws, user, data)
             elif kind == "ping":
                 await ws.send_json({"type": "pong"})
             else:

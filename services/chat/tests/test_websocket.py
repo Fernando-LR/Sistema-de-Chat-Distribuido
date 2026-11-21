@@ -170,3 +170,84 @@ def test_conexoes_sao_removidas_ao_desconectar(client, make_token):
     with connected(client, make_token, 1):
         assert ws_module.manager.total == 1
     assert ws_module.manager.total == 0
+
+
+# --- Replay na reconexão (sync) ---------------------------------------------------
+
+
+def post_rest(client, auth, user, conv, body):
+    r = client.post(
+        f"/api/conversations/{conv}/messages",
+        json={"body": body, "client_msg_id": str(uuid.uuid4())},
+        headers=auth(user),
+    )
+    assert r.status_code == 201
+    return r.json()
+
+
+def test_sync_devolve_o_que_veio_depois_do_cursor_em_ordem(client, auth, make_token):
+    g1, g2 = new_group(client, auth), new_group(client, auth)
+    for i in range(1, 5):
+        post_rest(client, auth, 1, g1, f"g1-{i}")
+    for i in range(1, 3):
+        post_rest(client, auth, 1, g2, f"g2-{i}")
+    with connected(client, make_token, 2) as ws:
+        ws.send_json({"type": "sync", "cursors": {str(g1): 2, str(g2): 2}})
+        reply = ws.receive_json()
+    assert reply["type"] == "sync" and reply["truncated"] == []
+    assert [(m["conversation_id"], m["seq"]) for m in reply["messages"]] == [(g1, 3), (g1, 4)]
+    assert [m["body"] for m in reply["messages"]] == ["g1-3", "g1-4"]
+
+
+def test_sync_com_cursor_zero_devolve_tudo(client, auth, make_token):
+    g = new_group(client, auth)
+    for i in range(3):
+        post_rest(client, auth, 1, g, f"m{i}")
+    with connected(client, make_token, 3) as ws:
+        ws.send_json({"type": "sync", "cursors": {str(g): 0}})
+        assert [m["seq"] for m in ws.receive_json()["messages"]] == [1, 2, 3]
+
+
+def test_sync_ignora_conversas_de_que_o_usuario_nao_participa(client, auth, make_token):
+    g = new_group(client, auth)  # membros: 1, 2, 3
+    post_rest(client, auth, 1, g, "segredo do grupo")
+    with connected(client, make_token, 4) as ws:  # dave não participa
+        ws.send_json({"type": "sync", "cursors": {str(g): 0}})
+        reply = ws.receive_json()
+    assert reply == {"type": "sync", "messages": [], "truncated": []}
+
+
+def test_sync_sem_novidades_devolve_vazio(client, auth, make_token):
+    g = new_group(client, auth)
+    post_rest(client, auth, 1, g, "única")
+    with connected(client, make_token, 2) as ws:
+        ws.send_json({"type": "sync", "cursors": {str(g): 1}})
+        assert ws.receive_json()["messages"] == []
+        ws.send_json({"type": "sync", "cursors": {}})
+        assert ws.receive_json()["messages"] == []
+
+
+def test_sync_limita_por_conversa_e_avisa_truncated(client, auth, make_token, monkeypatch):
+    monkeypatch.setattr(ws_module, "SYNC_PER_CONV", 3)
+    g = new_group(client, auth)
+    for i in range(5):
+        post_rest(client, auth, 1, g, f"m{i}")
+    with connected(client, make_token, 2) as ws:
+        ws.send_json({"type": "sync", "cursors": {str(g): 0}})
+        first = ws.receive_json()
+        assert [m["seq"] for m in first["messages"]] == [1, 2, 3]
+        assert first["truncated"] == [g]
+        ws.send_json({"type": "sync", "cursors": {str(g): 3}})  # o cliente pede o resto
+        second = ws.receive_json()
+        assert [m["seq"] for m in second["messages"]] == [4, 5]
+        assert second["truncated"] == []
+
+
+def test_sync_com_cursors_invalidos_retorna_bad_request(client, make_token):
+    with connected(client, make_token, 1) as ws:
+        for bad in ({"type": "sync"}, {"type": "sync", "cursors": [1, 2]},
+                    {"type": "sync", "cursors": {"abc": 1}}, {"type": "sync", "cursors": {"1": -5}}):
+            ws.send_json(bad)
+            assert ws.receive_json()["code"] == "bad_request"
+        ws.send_json({"type": "ping"})
+        assert ws.receive_json() == {"type": "pong"}

@@ -34,3 +34,18 @@ async def send(ws, conv: int, body: str, cid: str | None = None) -> str:
     cid = cid or str(uuid.uuid4())
     await ws.send(json.dumps({"type": "send", "conversation_id": conv, "body": body, "client_msg_id": cid}))
     return cid
+
+
+async def connect_on_other_replica(token: str, avoid: str, tries: int = 12):
+    """Abre conexões até o HAProxy colocar uma em réplica diferente de `avoid`."""
+    spare = []
+    try:
+        for _ in range(tries):
+            ws, ready = await open_ws(token)
+            if ready["replica"] != avoid:
+                return ws, ready
+            spare.append(ws)
+    finally:
+        for w in spare:
+            await w.close()
+    return None, None
