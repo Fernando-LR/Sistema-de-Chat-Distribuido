@@ -1,6 +1,5 @@
 import asyncio
 import logging
-from collections import defaultdict
 
 import jwt
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
@@ -10,6 +9,8 @@ from sqlalchemy import select
 from .config import REPLICA
 from .db import SessionLocal
 from .deps import CurrentUser, decode_token
+from .events import publish_message
+from .hub import manager
 from .messages import ClientMsgIdReused, save_message
 from .models import Member
 from .schemas import MessageIn, MessageOut
@@ -18,45 +19,6 @@ log = logging.getLogger("chat.ws")
 router = APIRouter()
 
 AUTH_TIMEOUT = 5  # segundos para o cliente enviar o token após conectar
-
-
-class ConnectionManager:
-    """Conexões WebSocket abertas NESTA réplica, indexadas por usuário."""
-
-    def __init__(self) -> None:
-        self._by_user: dict[int, set[WebSocket]] = defaultdict(set)
-
-    def add(self, user_id: int, ws: WebSocket) -> None:
-        self._by_user[user_id].add(ws)
-
-    def remove(self, user_id: int, ws: WebSocket) -> None:
-        sockets = self._by_user.get(user_id)
-        if sockets is not None:
-            sockets.discard(ws)
-            if not sockets:
-                del self._by_user[user_id]
-
-    @property
-    def total(self) -> int:
-        return sum(len(s) for s in self._by_user.values())
-
-    async def send_to_users(self, user_ids: list[int], payload: dict) -> None:
-        """Entrega o evento às conexões locais dos usuários indicados."""
-        for uid in user_ids:
-            for ws in list(self._by_user.get(uid, ())):
-                try:
-                    await ws.send_json(payload)
-                except Exception:  # conexão morta: o handler dela faz a limpeza
-                    log.debug("falha ao enviar para user=%s", uid)
-
-
-manager = ConnectionManager()
-
-
-async def deliver_local(message: dict, member_ids: list[int]) -> None:
-    """Entrega uma mensagem já gravada aos membros conectados nesta réplica.
-    Na P3, este mesmo ponto passa a ser chamado pelo consumidor do Redis."""
-    await manager.send_to_users(member_ids, {"type": "message", "message": message})
 
 
 async def _error(ws: WebSocket, code: str, detail: str, client_msg_id=None) -> None:
@@ -98,7 +60,7 @@ async def _handle_send(ws: WebSocket, user: CurrentUser, data: dict) -> None:
         {"type": "ack", "client_msg_id": str(msg_in.client_msg_id), "duplicate": not created, "message": out}
     )
     if created:
-        await deliver_local(out, member_ids)
+        await publish_message(out, member_ids)
 
 
 @router.websocket("/ws")

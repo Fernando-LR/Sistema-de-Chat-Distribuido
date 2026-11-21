@@ -13,3 +13,8 @@ AUTH_URL = os.getenv("AUTH_URL", "http://auth:8000")
 
 # Identificador desta réplica (nome do contêiner), mostrado ao cliente
 REPLICA = socket.gethostname()
+
+# Redis: stream global de eventos (D-009). Cada réplica lê o stream inteiro.
+REDIS_URL = os.getenv("REDIS_URL", "redis://redis:6379/0")
+STREAM_KEY = "chat:events"
+STREAM_MAXLEN = int(os.getenv("STREAM_MAXLEN", "10000"))

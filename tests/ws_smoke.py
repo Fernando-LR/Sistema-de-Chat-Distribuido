@@ -77,7 +77,7 @@ async def main() -> None:
         wc, rc = await open_ws(c["access_token"])
         print("réplicas:", ra["replica"], rb["replica"], rc["replica"])
         if len({ra["replica"], rb["replica"], rc["replica"]}) > 1:
-            print("AVISO: réplicas diferentes; a entrega entre elas só existe a partir da P3.")
+            print("(réplicas diferentes: a entrega passa pelo Redis Stream)")
 
         # 2. ping/pong
         await wa.send(json.dumps({"type": "ping"}))

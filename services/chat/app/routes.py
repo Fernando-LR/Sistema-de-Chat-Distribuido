@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from .auth_client import resolve_users
 from .db import get_session
 from .deps import CurrentUser, get_current_user
+from .events import publish_message
 from .messages import ClientMsgIdReused, save_message
 from .models import Conversation, Member, Message
 from .schemas import (
@@ -228,5 +229,14 @@ async def post_message(
         )
     except ClientMsgIdReused:
         raise HTTPException(409, "client_msg_id já foi usado em outra conversa")
+    if created:
+        member_ids = list(
+            (
+                await session.scalars(
+                    select(Member.user_id).where(Member.conversation_id == conversation_id)
+                )
+            ).all()
+        )
+        await publish_message(MessageOut.model_validate(message).model_dump(mode="json"), member_ids)
     response.status_code = 201 if created else 200
     return message
