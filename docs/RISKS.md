@@ -1,6 +1,6 @@
 # RISKS.md — Riscos, suposições e questões em aberto
 
-Última atualização: 20/11/2026. Probabilidade (P) e impacto (I): B/M/A.
+Última atualização: 20/11/2026 (fim da P3). Probabilidade (P) e impacto (I): B/M/A.
 
 ## Riscos
 
@@ -22,7 +22,8 @@
 | R-14 | Falta de tempo para testes de integração | M | M | Priorizar fluxo Auth→Chat; reutilizar o Compose do desenvolvimento |
 | R-15 | Versões flutuantes das dependências quebram o build no dia da demonstração | B | A | Fixar versões exatas (D-019); construir as imagens antes do ensaio e não reconstruir depois do congelamento |
 | R-16 | Professora sem acesso ao repositório privado no dia da entrega | M | A | Convidá-la como colaboradora cedo; conferir o acesso (P8.T4); plano B: tornar o repositório público na entrega ou anexar um .zip |
-| R-17 | Sem a P3, usuários em réplicas diferentes não se recebem; token não é revalidado em conexões WebSocket longas (expira em 60 min, mas a conexão continua aberta) | A | M | A distribuição entre réplicas é a P3. Expiração: aceitar no escopo; o cliente reautentica ao reconectar; registrar a limitação no relatório |
+| R-17 | Usuários em réplicas diferentes não se recebiam (resolvido na P3: Redis Streams + `sync`, testado com 2 e 4 réplicas). Resta: o token não é revalidado em conexões WebSocket longas (expira em 60 min, mas a conexão continua aberta) | B | M | Aceitar no escopo; o cliente reautentica ao reconectar; registrar a limitação no relatório |
+| R-18 | O Redis é ponto único de falha: se cair, cada réplica só entrega às suas próprias conexões e as demais recuperam pelo `sync` ao reconectar | M | M | Fallback local implementado (D-024); documentar como SPOF no relatório; demonstração opcional (S4) |
 
 ## Suposições
 
@@ -31,7 +32,7 @@
 | A-01 | A demonstração ao vivo pesa mais na avaliação que o relatório | Média | Perguntar à professora, se possível |
 | A-02 | Réplicas na mesma máquina são aceitas como "escalabilidade horizontal" | Média | Registrar limitação no relatório; perguntar à professora |
 | A-03 | O laptop do autor será usado na apresentação | Alta | Confirmar antes de 29/11 |
-| A-04 | Metas numéricas (*) de RNF-02/03/04 são razoáveis | Baixa | Calibrar com a primeira medição (P5) |
+| A-04 | Metas numéricas (*) de RNF-02/03/04 são razoáveis | Baixa | RNF-02 calibrada em 20/11 (2,7 a 2,9 s, meta ≤ 10 s); RNF-03/04 serão calibradas na P5 |
 | A-05 | Sem exigência de slides separados | Alta | Confirmado pelo autor em 19/11: sem slides, apresentação de 10 a 15 min |
 
 ## Questões em aberto

@@ -1,16 +1,16 @@
 # ROADMAP.md — Sistema de Chat Distribuído
 
-Última atualização: 20/11/2026. Entrega e apresentação: **segunda, 30/11/2026**.
+Última atualização: 20/11/2026 (fim da P3). Entrega e apresentação: **segunda, 30/11/2026**.
 Datas são **estimativas**, não compromissos. Os IDs são estáveis: novas tarefas ganham novos IDs, sem renumerar.
 
 Status: Not started · Ready · In progress · Blocked · Completed · Deferred · Cancelled.
 Prioridade: Crítica (bloqueia o resto) · Alta · Média · Baixa.
 
 ## Resumo de progresso
-- Concluído: **P0 inteira** (P0.T0 a P0.T3: ambiente, repositório, Compose base e esqueleto com réplicas balanceadas), um dia antes do previsto; **P1 inteira** (P1.T1 a P1.T5: Auth com registro, login, JWT RS256, busca de usuários e 20 testes unitários).
-- **P2.T1 a P2.T3 concluídas** (Chat com esquema, validação do JWT e REST de conversas; testado via HAProxy em 20/11).
-- Ativo: **P2.T4 e P2.T5** (WebSocket e entrega local). Próxima: P2.T6.
-- Bloqueado: nada. D-009 foi confirmado em 19/11.
+- Concluído: **P0, P1, P2 e P3 inteiras**, com 3 dias de folga sobre o calendário. Auth completo (20 testes unitários); Chat com REST, WebSocket, distribuição por Redis Streams e replay por `seq` (50 testes unitários); testes pela borda em `tests/` (`ws_smoke.py`, `ws_cross.py`, `ws_failover.py`).
+- Medição da P3: recuperação de uma réplica derrubada em **10,8 s** com o HAProxy original; **2,7 a 2,9 s** (3 rodadas, 1 tentativa cada) depois do ajuste de timeouts e health checks (D-025).
+- Ativo: **P4.T1** (contêiner estático do front-end). Em seguida: P4.T2 a P4.T5.
+- Bloqueado: nada.
 - Calendário: Qui 19, Sex 20, Sáb 21, Dom 22, Seg 23, Ter 24, Qua 25, Qui 26, Sex 27, Sáb 28, Dom 29, **Seg 30**.
 
 ## Caminho crítico
@@ -50,20 +50,20 @@ Cortar nesta ordem: S1 a S5 (opcionais) → P6.T4 (escala dinâmica) → polimen
 | P2.T1 | Esquema: `conversations`, `members`, `messages` (com `client_msg_id` único e restrição única `(conversation_id, seq)`) | P0.T3 | Tabelas criadas; índice único do par 1:1 (evidência: `\dt` mostra as 3 tabelas e o segundo POST do mesmo par devolveu 200 com o mesmo id, 20/11) | Completed |
 | P2.T2 | Validação do JWT como dependência FastAPI (REST e WebSocket) | P1.T3 | Token inválido → 401 (evidência: 401 sem token e 403 para não membro, 20/11) | Completed |
 | P2.T3 | REST: criar 1:1 e grupo, listar conversas, membros, histórico paginado | P2.T1, P2.T2 | Endpoints respondem; autorização por membro (evidência: curl via HAProxy, 1:1 201/200, grupo, histórico com `after_seq`, lista de conversas, idempotência, 20/11). Inclui também `POST .../messages` (REST) | Completed |
-| P2.T4 | WebSocket: autenticar, receber mensagem, persistir de forma idempotente, devolver confirmação com `id` | P2.T2, P2.T3 | Mensagem aparece no banco; reenvio não duplica. Protocolo em D-022; código em `services/chat/app/ws.py` | In progress |
-| P2.T5 | Entrega local: gerenciador de conexões por conversa na mesma réplica | P2.T4 | Dois clientes na mesma réplica conversam (teste `tests/ws_smoke.py` com 1 réplica) | In progress |
-| P2.T6 | Testes unitários do Chat (persistência, autorização, idempotência) | P2.T4 | pytest verde | Not started |
+| P2.T4 | WebSocket: autenticar, receber mensagem, persistir de forma idempotente, devolver confirmação com `id` | P2.T2, P2.T3 | Mensagem aparece no banco; reenvio não duplica. Protocolo em D-022; código em `services/chat/app/ws.py` (evidência: `tests/ws_smoke.py` com 11 verificações OK via HAProxy: autenticação 4401, ack com seq, reenvio idempotente, forbidden, bad_request, rajada de 10 em ordem, histórico REST; 20/11) | Completed |
+| P2.T5 | Entrega local: gerenciador de conexões por conversa na mesma réplica | P2.T4 | Dois clientes na mesma réplica conversam (evidência: alice, bob e carol receberam o evento na mesma réplica, 20/11; a entrega entre réplicas diferentes é a P3) | Completed |
+| P2.T6 | Testes unitários do Chat (persistência, autorização, idempotência) | P2.T4 | pytest verde (evidência: 39 testes passaram na máquina do autor em 20/11; 50 com os testes do `sync`) | Completed |
 
 ## P3 — Distribuição entre réplicas (Seg 23 – Ter 24) · Crítica
 **Objetivo:** o coração do trabalho. D-009 confirmado em 19/11.
 
 | ID | Tarefa | Depende | Entrega / verificação | Status |
 |---|---|---|---|---|
-| P3.T1 | Publicar evento no stream do Redis após persistir (`XADD` com `MAXLEN`) | P2.T4 | Evento aparece no stream | Not started |
-| P3.T2 | Consumidor em cada réplica (`XREAD` sem consumer group) que entrega às conexões locais | P3.T1 | Usuários em réplicas diferentes recebem a mensagem | Not started |
-| P3.T3 | Replay na reconexão: cliente informa `last_id`; servidor lê do PostgreSQL | P2.T3 | Mensagens enviadas durante a queda chegam ao reconectar | Not started |
-| P3.T4 | Compose com 2 e 4 réplicas do Chat; HAProxy `leastconn`, health checks ativos, `timeout tunnel` para WebSocket | P3.T2 | HAProxy distribui e marca réplica como DOWN | Not started |
-| P3.T5 | Teste manual: dois clientes em réplicas diferentes; derrubar uma réplica | P3.T3, P3.T4 | Chat continua; nada se perde | Not started |
+| P3.T1 | Publicar evento no stream do Redis após persistir (`XADD` com `MAXLEN`) | P2.T4 | Evento aparece no stream (evidência: `xlen chat:events` = 57 e último item com a mensagem e `member_ids`, 20/11) | Completed |
+| P3.T2 | Consumidor em cada réplica (`XREAD` sem consumer group) que entrega às conexões locais | P3.T1 | Usuários em réplicas diferentes recebem a mensagem (evidência: `tests/ws_cross.py` com 2 e com 4 réplicas, alice e bob em réplicas diferentes, 5 verificações OK; `ws_smoke.py` com 3 usuários em 3 réplicas; log sem erros após ajustar os timeouts do cliente Redis, D-024) | Completed |
+| P3.T3 | Replay na reconexão: mensagem `sync` com o último `seq` de cada conversa; servidor lê do PostgreSQL (D-023) | P2.T3 | Mensagens enviadas durante a queda chegam ao reconectar (evidência: 6 testes unitários do `sync` e `ws_failover.py`: 5 mensagens perdidas recuperadas, sem lacunas, 20/11) | Completed |
+| P3.T4 | Compose com 2 e 4 réplicas do Chat; HAProxy `leastconn`, health checks ativos, `timeout tunnel` para WebSocket | P3.T2 | HAProxy distribui e marca réplica como DOWN (evidência: 2 e 4 réplicas com WebSocket; `docker stop` derruba a réplica e o tráfego segue; timeouts e health checks ajustados em D-025, 20/11) | Completed |
+| P3.T5 | Teste manual: dois clientes em réplicas diferentes; derrubar uma réplica | P3.T3, P3.T4 | Chat continua; nada se perde (evidência: `tests/ws_failover.py`, 3 rodadas, `RESULTADO: tudo certo`, recuperação em 2,7 a 2,9 s, 20/11) | Completed |
 
 ## P4 — Front-end (Ter 24 – Qua 25) · Alta · em paralelo com P3
 
@@ -72,7 +72,7 @@ Cortar nesta ordem: S1 a S5 (opcionais) → P6.T4 (escala dinâmica) → polimen
 | P4.T1 | Contêiner estático (nginx) para o front e rota `/` no HAProxy | P0.T3 | Página carrega pela mesma origem | Not started |
 | P4.T2 | Telas de registro e login (guarda o JWT) | P1.T3, P4.T1 | Login funciona pelo navegador | Not started |
 | P4.T3 | Lista de conversas; criar 1:1 e grupo (busca de usuários) | P2.T3 | Fluxos completos na interface | Not started |
-| P4.T4 | Área de mensagens via WebSocket; reconexão com backoff; deduplicação por `id`; envio com UUID | P2.T4, P3.T3 | Mensagens em tempo real e sobrevivem a queda | Not started |
+| P4.T4 | Área de mensagens via WebSocket; reconexão com backoff; `sync` com cursores por conversa ao reconectar (e recarregar a lista de conversas); deduplicação por `(conversation_id, seq)`; envio com UUID | P2.T4, P3.T3 | Mensagens em tempo real e sobrevivem a queda | Not started |
 | P4.T5 | CSS responsivo e indicador da réplica (RF-15) | P4.T4 | Usável em tela pequena; réplica visível | Not started |
 
 ## P5 — Testes e experimentos (Qua 25 – Sex 27) · Alta
@@ -92,7 +92,7 @@ Cortar nesta ordem: S1 a S5 (opcionais) → P6.T4 (escala dinâmica) → polimen
 | P6.T1 | `restart: unless-stopped` e healthchecks em todos os serviços | Alta | P3.T4 | Contêiner derrubado volta sozinho | Not started |
 | P6.T2 | Roteiro escrito da demonstração e ensaio completo | Alta | P5.T4 | Roteiro de 1 página que caiba em 10 a 15 min (sem slides: a demonstração e a página de estatísticas do HAProxy são o material visual); ensaio sem erros | Not started |
 | P6.T3 | Vídeo de reserva da demonstração | Alta | P6.T2 | Arquivo de vídeo | Not started |
-| P6.T4 | Escala dinâmica (`--scale` + `server-template` do HAProxy) | Baixa | P6.T1 | Novas réplicas entram sem editar o HAProxy. Antecipada: o `server-template` já entra em P0.T2, porque os experimentos com 1/2/4 réplicas (P5.T3) dependem disso; validado para HTTP em 19/11 (`--scale chat=4` e de volta a 2; 4 réplicas responderam); revalidar com WebSocket em P3.T4 | Completed |
+| P6.T4 | Escala dinâmica (`--scale` + `server-template` do HAProxy) | Baixa | P6.T1 | Novas réplicas entram sem editar o HAProxy. Antecipada: o `server-template` já entra em P0.T2, porque os experimentos com 1/2/4 réplicas (P5.T3) dependem disso; validado para HTTP em 19/11 (`--scale chat=4` e de volta a 2; 4 réplicas responderam); revalidado com WebSocket em 20/11 (`ws_cross.py` e `ws_smoke.py` com 4 réplicas) | Completed |
 
 ## P7 — Relatório e apresentação (Qui 26 – Dom 29) · Alta · em paralelo
 

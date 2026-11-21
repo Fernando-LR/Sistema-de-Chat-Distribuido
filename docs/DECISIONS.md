@@ -1,6 +1,6 @@
 # DECISIONS.md — Sistema de Chat Distribuído
 
-Registro de decisões. Última atualização: 19/11/2026 (P1 concluída).
+Registro de decisões. Última atualização: 20/11/2026 (fim da P3).
 
 | ID | Decisão | Abordagem escolhida | Alternativas consideradas | Justificativa | Status |
 |---|---|---|---|---|---|
@@ -26,6 +26,9 @@ Registro de decisões. Última atualização: 19/11/2026 (P1 concluída).
 | D-020 | Formato da apresentação | Sem slides, 10 a 15 minutos: demonstração ao vivo guiada por um roteiro, usando a página de estatísticas do HAProxy como apoio visual | Slides | Definido pelo autor em 19/11 | Confirmed |
 | D-021 | Visibilidade do repositório | Privado, com acesso de leitura para a professora (Settings → Collaborators) | Público | Preferência do autor; o relatório precisa de uma URL que a professora consiga abrir | Confirmed (acesso da professora pendente) |
 | D-022 | Protocolo do WebSocket | Endpoint `/ws`; autenticação na primeira mensagem (`{type:auth, token}`, prazo de 5 s, fecha com código 4401); mensagens JSON: `send` (cliente), `ack`, `message`, `error`, `ping`/`pong`, `ready` (com o nome da réplica). O remetente recebe `ack` e também o evento `message`; o cliente deduplica por `(conversation_id, seq)` | Token na URL (`?token=`), cabeçalho (não disponível no navegador) | O token não fica em URLs nem em logs do HAProxy; conexões sem autenticação não ficam abertas | Confirmed (20/11) |
+| D-023 | Replay na reconexão | Mensagem WebSocket `sync`: `{type:sync, cursors:{conversa: último_seq}}`; resposta `{type:sync, messages, truncated}` lida do PostgreSQL, até 200 mensagens por conversa e 100 conversas por pedido; conversas de que o usuário não participa são ignoradas; se `truncated`, o cliente pede de novo. A conexão é registrada antes do `ready`, então não há lacuna entre o sync e a entrega ao vivo; duplicatas são descartadas por `(conversation_id, seq)` | Endpoint REST por conversa (`after_seq`, que continua existindo); replay pelo Redis | Uma só ida e volta para todas as conversas (20 grupos na carga); o banco é a fonte da verdade | Confirmed (20/11) |
+| D-024 | Clientes Redis do Chat | Duas conexões por réplica: publicador com `socket_timeout=3` e consumidor com `socket_timeout=15`, maior que o bloqueio de 5 s do `XREAD`. Se o `XADD` falhar, entrega só às conexões da própria réplica | Uma conexão só | O timeout padrão do redis-py (5 s) coincidia com o bloqueio do `XREAD` e gerava erros periódicos com o stream parado | Confirmed (20/11) |
+| D-025 | Falha de réplica no HAProxy | `timeout connect 2s`, `timeout check 2s`, `retries 3`, `option redispatch` e health checks a cada 1 s (`fall 2 rise 2`) | Configuração original (connect 5 s, checks a cada 2 s) | Medido em 20/11: recuperação de 10,8 s (original) para 2,7 a 2,9 s (3 rodadas, 1 tentativa) | Confirmed (20/11) |
 
 ## Questões em aberto
 - Repositório privado: obter o usuário do GitHub da professora e convidá-la como colaboradora (leitura) bem antes da entrega.

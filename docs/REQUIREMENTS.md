@@ -1,6 +1,6 @@
 # REQUIREMENTS.md — Sistema de Chat Distribuído
 
-Última atualização: 20/11/2026. Prioridade: Must (obrigatório), Should (importante), Could (opcional). Fonte E = enunciado; D = decisão (ver DECISIONS.md).
+Última atualização: 20/11/2026 (fim da P3). Prioridade: Must (obrigatório), Should (importante), Could (opcional). Fonte E = enunciado; D = decisão (ver DECISIONS.md).
 Metas numéricas marcadas com (*) são **suposições a calibrar** após a primeira medição; não são exigência da professora.
 
 ## Requisitos funcionais
@@ -17,7 +17,7 @@ Metas numéricas marcadas com (*) são **suposições a calibrar** após a prime
 | RF-08 | Persistir todas as mensagens no banco | Must | E | Mensagem sobrevive a reinício de réplicas e do banco |
 | RF-09 | Histórico paginado por conversa | Must | E | Retorna mensagens em ordem, em páginas |
 | RF-10 | Listar as conversas do usuário (com última mensagem) | Must | E | Lista coerente com as conversas das quais o usuário é membro |
-| RF-11 | Reconexão automática do cliente e recuperação de mensagens perdidas pelo último `seq` recebido de cada conversa | Must | D-013 | Após derrubar a réplica, o cliente reconecta e recebe tudo que perdeu, sem duplicatas |
+| RF-11 | Reconexão automática do cliente e recuperação de mensagens perdidas pelo último `seq` recebido de cada conversa | Must | D-013 | Após derrubar a réplica, o cliente reconecta, envia `sync` com o último `seq` de cada conversa (D-023) e recebe tudo que perdeu, sem duplicatas |
 | RF-12 | Idempotência no envio (UUID gerado pelo cliente) | Must | D-013 | Reenvio da mesma mensagem não cria duplicata |
 | RF-13 | Autorização: somente membros leem e enviam em uma conversa | Must | D | Não membro recebe 403 e nenhum evento |
 | RF-14 | Front-end responsivo: login, lista de conversas, área de mensagens, criar conversa/grupo | Must | E, D-010 | Usável em tela de desktop e de celular |
@@ -29,7 +29,7 @@ Metas numéricas marcadas com (*) são **suposições a calibrar** após a prime
 | ID | Requisito | Prio | Aceitação |
 |---|---|---|---|
 | RNF-01 | Pelo menos 2 réplicas de Auth e 2 de Chat atrás do HAProxy; Chat escalável a 4 | Must | `docker compose` sobe as réplicas; HAProxy distribui conexões entre elas |
-| RNF-02 | Tolerância à falha de uma réplica | Must | Com uma réplica derrubada, o sistema segue operando; o HAProxy a marca como DOWN; clientes reconectam em ≤ 10 s (*) sem perda de mensagens |
+| RNF-02 | Tolerância à falha de uma réplica | Must | Com uma réplica derrubada, o sistema segue operando; o HAProxy a marca como DOWN; clientes reconectam em ≤ 10 s (*) sem perda de mensagens. Medido em 20/11 (`ws_failover.py`): 2,7 a 2,9 s em 3 rodadas com 2 réplicas, 5 mensagens perdidas recuperadas sem lacunas (era 10,8 s antes do ajuste D-025) |
 | RNF-03 | Carga: ≥ 100 usuários simultâneos e ≥ 20 grupos fazendo login e trocando mensagens | Must | Script de carga executa o cenário completo; 0 mensagens perdidas e 0 duplicadas; taxa de erro < 1% (*) |
 | RNF-04 | Latência fim-a-fim (envio → recebimento em outra réplica) | Should | p95 < 500 ms (*) no cenário de 100 usuários com 4 réplicas |
 | RNF-05 | Escalabilidade horizontal avaliada | Must | Tabela e gráfico com 1, 2 e 4 réplicas (vazão e latência p50/p95), 3 repetições cada. Ganho linear **não** é exigido, apenas medição honesta e análise dos limites (CPU compartilhada) |
