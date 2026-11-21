@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Chat Distribuído</title>
   <link rel="stylesheet" href="style.css">
+  <script src="socket.js" defer></script>
   <script src="app.js" defer></script>
   <script src="vendor/alpine.min.js" defer></script>
 </head>
@@ -57,6 +58,11 @@
               <button type="button" class="link" @click="logout()">Sair</button>
             </span>
           </header>
+          <div class="conn" :class="wsState" role="status">
+            <span class="dot"></span>
+            <span x-text="connLabel"></span>
+            <span class="replica" x-show="replica" x-text="'· réplica ' + replica"></span>
+          </div>
           <div class="side-actions">
             <button type="button" class="primary" @click="openNew()">Nova conversa</button>
           </div>
@@ -76,7 +82,10 @@
                     </span>
                     <span class="conv-last" x-text="preview(c)"></span>
                   </span>
-                  <span class="conv-time" x-text="timeLabel(c.last_message ? c.last_message.created_at : c.created_at)"></span>
+                  <span class="conv-side">
+                    <span class="conv-time" x-text="timeLabel(c.last_message ? c.last_message.created_at : c.created_at)"></span>
+                    <span class="unread" x-show="unread[c.id] > 0" x-text="unread[c.id]"></span>
+                  </span>
                 </button>
               </li>
             </template>
@@ -101,8 +110,9 @@
               </header>
 
               <div class="messages" x-ref="msgs">
+                <button type="button" class="link older" x-show="hasMore" :disabled="loadingOlder" @click="loadOlder()">Carregar mensagens anteriores</button>
                 <p class="hint center" x-show="loadingMessages">Carregando…</p>
-                <p class="hint center" x-show="!loadingMessages && messages.length === 0">Nenhuma mensagem ainda.</p>
+                <p class="hint center" x-show="!loadingMessages && messages.length === 0 && activePending.length === 0">Nenhuma mensagem ainda.</p>
                 <template x-for="m in messages" :key="m.id">
                   <div class="msg" :class="{ mine: m.sender_id === session.userId }">
                     <span class="sender" x-show="activeConv.type === 'group' && m.sender_id !== session.userId" x-text="m.sender_username"></span>
@@ -110,11 +120,25 @@
                     <span class="time" x-text="timeLabel(m.created_at, true)"></span>
                   </div>
                 </template>
+                <template x-for="p in activePending" :key="p.client_msg_id">
+                  <div class="msg mine pending" :class="{ failed: p.state === 'failed' }">
+                    <span class="body" x-text="p.body"></span>
+                    <span class="time" x-show="p.state === 'sending'" x-text="wsState === 'online' ? 'enviando…' : 'aguardando conexão…'"></span>
+                    <span class="time" x-show="p.state === 'failed'">
+                      <span x-text="p.error"></span> ·
+                      <button type="button" class="link inline" @click="discard(p)">descartar</button>
+                    </span>
+                  </div>
+                </template>
               </div>
 
-              <footer class="composer">
-                <input type="text" disabled placeholder="Envio de mensagens: próxima etapa" aria-label="Mensagem">
-              </footer>
+              <form class="composer" @submit.prevent="sendMessage()">
+                <p class="offline-hint" x-show="wsState !== 'online'">Sem conexão em tempo real: as mensagens serão enviadas ao reconectar.</p>
+                <div class="composer-row">
+                  <input type="text" x-model="draft" maxlength="2000" autocomplete="off" placeholder="Escreva uma mensagem" aria-label="Mensagem">
+                  <button type="submit" class="send" :disabled="!draft.trim()">Enviar</button>
+                </div>
+              </form>
             </div>
           </template>
         </section>

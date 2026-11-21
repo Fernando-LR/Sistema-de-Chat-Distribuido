@@ -99,7 +99,7 @@ button.link { border: 0; background: none; color: var(--accent); font: inherit; 
 .conv-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .badge { flex: none; padding: 0 6px; font-size: 0.7rem; font-weight: 600; color: var(--muted); border: 1px solid var(--border); border-radius: 999px; }
 .conv-last { color: var(--muted); font-size: 0.85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.conv-time { flex: none; align-self: flex-start; color: var(--muted); font-size: 0.75rem; }
+.conv-time { color: var(--muted); font-size: 0.75rem; }
 
 .chatpane { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .empty { flex: 1; display: grid; place-items: center; color: var(--muted); }
@@ -119,7 +119,25 @@ button.link { border: 0; background: none; color: var(--accent); font: inherit; 
 .msg .sender { display: block; font-size: 0.75rem; font-weight: 700; color: var(--accent); }
 .msg .time { display: block; margin-top: 2px; font-size: 0.7rem; opacity: 0.7; text-align: right; }
 .composer { padding: 10px 16px; background: var(--surface); border-top: 1px solid var(--border); }
-.composer input:disabled { background: var(--bg); }
+.composer-row { display: flex; gap: 8px; }
+.send { flex: none; padding: 0 18px; font: inherit; font-weight: 600; color: var(--accent-text); background: var(--accent); border: 0; border-radius: 8px; cursor: pointer; }
+.send:disabled { opacity: 0.5; cursor: default; }
+.offline-hint { margin: 0 0 8px; color: var(--muted); font-size: 0.8rem; }
+.msg.pending { opacity: 0.75; }
+.msg.failed { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger); }
+.msg.failed .time { opacity: 1; }
+button.inline { padding: 0; }
+.older { align-self: center; }
+
+/* Indicador de conexão e réplica */
+.conn { display: flex; align-items: center; gap: 6px; padding: 6px 16px; font-size: 0.78rem; color: var(--muted); border-bottom: 1px solid var(--border); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: #98a2b3; }
+.conn.online .dot { background: #1f9d55; }
+.conn.connecting .dot, .conn.reconnecting .dot { background: #d9a400; animation: pulse 1s ease-in-out infinite; }
+.replica { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+@keyframes pulse { 50% { opacity: 0.3; } }
+.conv-side { flex: none; align-self: flex-start; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.unread { min-width: 20px; padding: 0 6px; text-align: center; font-size: 0.72rem; font-weight: 700; color: var(--accent-text); background: var(--accent); border-radius: 999px; }
 
 /* Nova conversa */
 .overlay { position: fixed; inset: 0; display: grid; place-items: center; padding: 16px; background: rgba(0, 0, 0, 0.45); z-index: 10; }

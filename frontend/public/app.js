@@ -1,6 +1,16 @@
-// Chat Distribuído: autenticação (P4.T2) e conversas (P4.T3). O envio por WebSocket entra na P4.T4.
+// Chat Distribuído: autenticação (P4.T2), conversas (P4.T3) e mensagens em tempo real (P4.T4).
 const STORAGE_KEY = "chat.session";
 const USERNAME_RE = /^[A-Za-z0-9_.-]{3,32}$/;
+const PAGE = 50; // mensagens por página de histórico
+
+// UUID v4 (crypto.randomUUID só existe em contextos seguros; getRandomValues funciona em qualquer um)
+function uuid4() {
+  const b = crypto.getRandomValues(new Uint8Array(16));
+  b[6] = (b[6] & 0x0f) | 0x40;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  const h = Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
 
 // Lê as claims de um JWT (sem validar a assinatura: quem valida é o servidor)
 function parseJwt(token) {
@@ -25,6 +35,8 @@ async function api(path, { method = "GET", body, token } = {}) {
 }
 
 document.addEventListener("alpine:init", () => {
+  let socket = null; // fora do estado reativo: o Alpine não deve embrulhar o WebSocket
+
   Alpine.data("chatApp", () => ({
     mode: "login",
     username: "",
@@ -43,6 +55,18 @@ document.addEventListener("alpine:init", () => {
     messages: [],
     loadingMessages: false,
     view: "list", // no celular: "list" ou "chat"
+    hasMore: false,
+    loadingOlder: false,
+
+    // Tempo real
+    wsState: "offline", // offline | connecting | online | reconnecting
+    replica: "",
+    cursors: {}, // conversa -> último seq recebido sem lacunas (usado no sync)
+    ahead: {}, // conversa -> seqs recebidos fora de ordem, acima do cursor
+    unread: {},
+    pending: [], // mensagens enviadas e ainda sem confirmação (ack)
+    draft: "",
+    listReloadTimer: null,
 
     // Nova conversa
     newOpen: false,
@@ -57,7 +81,18 @@ document.addEventListener("alpine:init", () => {
 
     init() {
       this.restoreSession();
-      if (this.session) this.loadConversations();
+      if (this.session) {
+        this.loadConversations();
+        this.startSocket();
+      }
+    },
+
+    get connLabel() {
+      return { online: "Conectado", connecting: "Conectando…", reconnecting: "Reconectando…", offline: "Desconectado" }[this.wsState];
+    },
+
+    get activePending() {
+      return this.pending.filter((p) => p.conversation_id === this.activeId);
     },
 
     get expiresAtLabel() {
@@ -103,6 +138,7 @@ document.addEventListener("alpine:init", () => {
         this.startSession(login.data.access_token, login.data.user_id);
         this.password = "";
         this.loadConversations();
+        this.startSocket();
       } catch (e) {
         this.error = e instanceof TypeError ? "Sem conexão com o servidor. Tente novamente." : e.message;
       } finally {
@@ -144,7 +180,15 @@ document.addEventListener("alpine:init", () => {
 
     logout(message = "") {
       clearTimeout(this.expiryTimer);
+      clearTimeout(this.listReloadTimer);
+      this.stopSocket();
       this.session = null;
+      this.cursors = {};
+      this.ahead = {};
+      this.unread = {};
+      this.pending = [];
+      this.draft = "";
+      this.hasMore = false;
       this.conversations = [];
       this.activeId = null;
       this.messages = [];
@@ -177,6 +221,10 @@ document.addEventListener("alpine:init", () => {
         const result = await this.authed("/api/conversations");
         if (!result.ok) throw new Error();
         this.conversations = result.data;
+        for (const c of result.data) {
+          // conversa nova para este cliente: o histórico no banco é contíguo até o último seq
+          if (this.cursors[c.id] === undefined) this.cursors[c.id] = c.last_message ? c.last_message.seq : 0;
+        }
       } catch (e) {
         if (this.session) this.listError = "Não foi possível carregar as conversas.";
       } finally {
@@ -192,17 +240,45 @@ document.addEventListener("alpine:init", () => {
       this.activeId = id;
       this.view = "chat";
       this.messages = [];
+      this.hasMore = false;
+      this.unread = { ...this.unread, [id]: 0 };
       this.loadingMessages = true;
       try {
-        const result = await this.authed(`/api/conversations/${id}/messages?limit=100`);
+        const result = await this.authed(`/api/conversations/${id}/messages?limit=${PAGE}`);
         if (this.activeId !== id) return; // o usuário já abriu outra conversa
-        this.messages = result.ok ? result.data : [];
+        const history = result.ok ? result.data : [];
+        // mensagens que chegaram ao vivo durante o carregamento não podem se perder
+        this.messages = this.mergeMessages(history, this.messages);
+        this.adoptHistory(id, history);
+        this.hasMore = history.length === PAGE && history[0].seq > 1;
       } catch (e) {
         /* sessão expirada: o logout já cuidou da tela */
       } finally {
         if (this.activeId === id) this.loadingMessages = false;
       }
       this.scrollToEnd();
+    },
+
+    async loadOlder() {
+      if (!this.messages.length || this.loadingOlder) return;
+      const id = this.activeId;
+      const first = this.messages[0].seq;
+      this.loadingOlder = true;
+      try {
+        const result = await this.authed(`/api/conversations/${id}/messages?before_seq=${first}&limit=${PAGE}`);
+        if (this.activeId !== id || !result.ok) return;
+        const el = this.$refs.msgs;
+        const previousHeight = el ? el.scrollHeight : 0;
+        this.messages = this.mergeMessages(result.data, this.messages);
+        this.hasMore = result.data.length === PAGE && result.data[0].seq > 1;
+        this.$nextTick(() => {
+          if (el) el.scrollTop = el.scrollHeight - previousHeight; // mantém a posição de leitura
+        });
+      } catch (e) {
+        /* sessão expirada */
+      } finally {
+        this.loadingOlder = false;
+      }
     },
 
     backToList() {
@@ -214,6 +290,175 @@ document.addEventListener("alpine:init", () => {
         const el = this.$refs.msgs;
         if (el) el.scrollTop = el.scrollHeight;
       });
+    },
+
+    nearBottom() {
+      const el = this.$refs.msgs;
+      return !el || el.scrollHeight - el.scrollTop - el.clientHeight < 120;
+    },
+
+    // ---- Tempo real (WebSocket) ----
+    startSocket() {
+      this.stopSocket();
+      socket = new ChatSocket({
+        getToken: () => (this.session ? this.session.token : ""),
+        onState: (state, replica) => {
+          this.wsState = state;
+          this.replica = state === "online" ? replica : "";
+        },
+        onEvent: (data) => this.handleEvent(data),
+        onAuthFailed: () => this.logout("Não foi possível autenticar a conexão. Entre novamente."),
+      });
+      socket.start();
+    },
+
+    stopSocket() {
+      if (socket) socket.stop();
+      socket = null;
+    },
+
+    handleEvent(data) {
+      switch (data.type) {
+        case "ready":
+          this.onReady();
+          break;
+        case "message":
+          this.receiveMessage(data.message);
+          break;
+        case "ack":
+          this.onAck(data);
+          break;
+        case "error":
+          this.onServerError(data);
+          break;
+        case "sync":
+          data.messages.forEach((m) => this.receiveMessage(m));
+          if (data.truncated.length) this.requestSync(data.truncated); // ainda há mais: pede o resto
+          break;
+      }
+    },
+
+    // Ao (re)conectar: atualiza a lista, recupera o que foi perdido (sync) e reenvia o que estava pendente
+    async onReady() {
+      await this.loadConversations();
+      this.requestSync();
+      this.flushPending();
+    },
+
+    requestSync(only = null) {
+      const ids = (only || this.conversations.map((c) => c.id)).filter((id) => this.cursors[id] !== undefined);
+      for (let i = 0; i < ids.length; i += 100) {
+        const cursors = {};
+        ids.slice(i, i + 100).forEach((id) => (cursors[id] = this.cursors[id]));
+        if (socket) socket.send({ type: "sync", cursors });
+      }
+    },
+
+    // Registra um seq como recebido. Devolve false se já era conhecido (duplicata).
+    // O cursor só avança sem lacunas: se o seq 6 chega antes do 5, o cursor espera o 5.
+    markSeen(conv, seq) {
+      const cursor = this.cursors[conv] ?? 0;
+      const ahead = this.ahead[conv] || (this.ahead[conv] = []);
+      if (seq <= cursor || ahead.includes(seq)) return false;
+      if (seq !== cursor + 1) {
+        ahead.push(seq);
+        return true;
+      }
+      let next = seq;
+      while (ahead.includes(next + 1)) next += 1;
+      this.cursors[conv] = next;
+      this.ahead[conv] = ahead.filter((s) => s > next);
+      return true;
+    },
+
+    // O histórico vindo do banco é contíguo: tudo até o seq mais novo dele está resolvido
+    adoptHistory(conv, history) {
+      if (!history.length) return;
+      const newest = history[history.length - 1].seq;
+      if (newest > (this.cursors[conv] ?? 0)) {
+        this.cursors[conv] = newest;
+        this.ahead[conv] = (this.ahead[conv] || []).filter((s) => s > newest);
+      }
+    },
+
+    mergeMessages(a, b) {
+      const bySeq = new Map();
+      [...a, ...b].forEach((m) => bySeq.set(m.seq, m));
+      return [...bySeq.values()].sort((x, y) => x.seq - y.seq);
+    },
+
+    receiveMessage(m) {
+      const conv = m.conversation_id;
+      if (!this.conversations.some((c) => c.id === conv)) {
+        this.scheduleListReload(); // conversa que este cliente ainda não conhecia
+        return;
+      }
+      if (!this.markSeen(conv, m.seq)) return; // duplicata (ex.: o eco da própria mensagem)
+
+      this.pending = this.pending.filter((p) => p.client_msg_id !== m.client_msg_id);
+      this.conversations = this.conversations
+        .map((c) => (c.id === conv && (!c.last_message || m.seq > c.last_message.seq) ? { ...c, last_message: m } : c))
+        .sort((x, y) => this.activityOf(y).localeCompare(this.activityOf(x)));
+
+      const mine = m.sender_id === this.session.userId;
+      if (conv === this.activeId) {
+        const follow = mine || this.nearBottom();
+        this.messages = this.mergeMessages(this.messages, [m]);
+        if (follow) this.scrollToEnd();
+      } else if (!mine) {
+        this.unread = { ...this.unread, [conv]: (this.unread[conv] || 0) + 1 };
+      }
+    },
+
+    activityOf(c) {
+      return c.last_message ? c.last_message.created_at : c.created_at;
+    },
+
+    scheduleListReload() {
+      clearTimeout(this.listReloadTimer);
+      this.listReloadTimer = setTimeout(() => this.loadConversations(), 300);
+    },
+
+    // ---- Envio ----
+    sendMessage() {
+      const body = this.draft.trim();
+      if (!body || this.activeId === null) return;
+      const pending = { client_msg_id: uuid4(), conversation_id: this.activeId, body, state: "sending", error: "" };
+      this.pending = [...this.pending, pending];
+      this.draft = "";
+      this.transmit(pending);
+      this.scrollToEnd();
+    },
+
+    // Mesmo client_msg_id em cada tentativa: o servidor garante que não duplica (idempotência)
+    transmit(p) {
+      if (socket) {
+        socket.send({ type: "send", conversation_id: p.conversation_id, body: p.body, client_msg_id: p.client_msg_id });
+      }
+    },
+
+    flushPending() {
+      this.pending.filter((p) => p.state === "sending").forEach((p) => this.transmit(p));
+    },
+
+    onAck(data) {
+      this.pending = this.pending.filter((p) => p.client_msg_id !== data.client_msg_id);
+      this.receiveMessage(data.message);
+    },
+
+    onServerError(data) {
+      const texts = {
+        forbidden: "Você não participa desta conversa.",
+        bad_request: "Mensagem inválida.",
+        conflict: "Identificador de mensagem repetido.",
+      };
+      this.pending = this.pending.map((p) =>
+        p.client_msg_id === data.client_msg_id ? { ...p, state: "failed", error: texts[data.code] || "Não foi possível enviar." } : p
+      );
+    },
+
+    discard(p) {
+      this.pending = this.pending.filter((x) => x.client_msg_id !== p.client_msg_id);
     },
 
     // ---- Apresentação ----
