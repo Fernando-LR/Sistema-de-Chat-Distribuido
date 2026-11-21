@@ -1,6 +1,6 @@
 # DECISIONS.md — Sistema de Chat Distribuído
 
-Registro de decisões. Última atualização: 21/11/2026 (fim da P4).
+Registro de decisões. Última atualização: 21/11/2026 (fim da P5).
 
 | ID | Decisão | Abordagem escolhida | Alternativas consideradas | Justificativa | Status |
 |---|---|---|---|---|---|
@@ -32,6 +32,8 @@ Registro de decisões. Última atualização: 21/11/2026 (fim da P4).
 
 | D-026 | Cliente WebSocket do front-end | Classe `ChatSocket` em `socket.js`: autentica na primeira mensagem; reconexão com backoff exponencial e jitter (0,5 s a 8 s); `ping` a cada 15 s e reconexão se ficar 40 s sem receber nada; prazo de 8 s para o `ready` (se o servidor aceitar o socket e não responder, reconecta); código 4401 volta ao login; mensagens escritas offline ficam pendentes e são reenviadas com o mesmo `client_msg_id`. O objeto WebSocket fica fora do estado reativo do Alpine | Biblioteca de terceiros; guardar o socket no estado do Alpine (proxies reativos atrapalham) | Comportamento previsível na queda de réplica e sem dependência nova | Confirmed (21/11) |
 | D-027 | Cursor de mensagens no cliente | O cursor de cada conversa só avança sem lacunas (seqs fora de ordem ficam numa lista `ahead` até a lacuna fechar); o histórico carregado do banco é contíguo, então define o cursor para o `seq` mais novo carregado; na reconexão o cliente recarrega a lista de conversas e envia `sync` com os cursores; mensagens ao vivo durante o carregamento do histórico são mescladas; paginação de 50 em 50 | Cursor = maior `seq` visto | Um evento adiantado não pode fazer o `sync` pular mensagens que faltam | Confirmed (21/11) |
+| D-028 | Sessões fechadas no HAProxy | `timeout client-fin 5s` e `timeout server-fin 5s` (além de `timeout tunnel 1h`) | Manter só o `timeout tunnel`; usar `balance roundrobin` no `/ws` | Diagnosticado em 21/11: depois de o cliente fechar o WebSocket, o HAProxy mantinha a sessão contada em `scur` por até 60 s (marca `CD--` nos logs), o que distorcia o `leastconn` e deixava todos os WebSockets numa só réplica (100/0 em 9 de 9 execuções). Com o ajuste, `scur` volta a 0 em ~4 s e a distribuição fica 50/50 | Confirmed (21/11) |
+| D-029 | Metodologia dos experimentos de carga | Gerador de carga em laço aberto (envia no ritmo definido, sem esperar a resposta); latência fim-a-fim = relógio de parede gravado no corpo da mensagem; latência de ack por `perf_counter`; perda contada por (mensagem confirmada × outro membro do grupo) depois de esvaziar a fila (espera até 60 s); pausa `--settle 8` entre os logins e a abertura dos WebSockets; 3 repetições por cenário; relatar mediana (e mín–máx) | Medir só a vazão; encerrar a execução em tempo fixo | A pausa evita que o login em massa (bcrypt, CPU-bound) faça os health checks estourarem o prazo e marquem réplicas como DOWN. Uma primeira execução com drain de 10 s deu perdas falsas (fila de ~18 s) | Confirmed (21/11) |
 
 ## Questões em aberto
 - Repositório privado: obter o usuário do GitHub da professora e convidá-la como colaboradora (leitura) bem antes da entrega.

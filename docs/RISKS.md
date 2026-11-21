@@ -8,7 +8,7 @@
 |---|---|---|---|---|
 | R-01 | Prazo curto (11 dias) e atraso acumulado | A | A | Caminho crítico curto (P0→P3); regra de corte do ROADMAP; congelar código em 28/11 |
 | R-02 | Demonstração falha ao vivo | M | A | Ensaios; vídeo de reserva (D-014); roteiro escrito |
-| R-03 | Testes de carga e réplicas disputam a mesma CPU (8 threads, chip de 15 W com throttling) | A | M | Rodar na tomada em modo desempenho; 3 repetições por cenário; gerador leve; registrar a limitação no relatório |
+| R-03 | Testes de carga e réplicas disputam a mesma CPU (8 threads, chip de 15 W com throttling) | A | M | Rodar na tomada em modo desempenho; 3 repetições por cenário; gerador leve; registrar a limitação no relatório Medido (P5): gerador usa ~50% de um núcleo e o sistema ~2,5 dos 8; o ganho com réplicas é sub-linear (ver REQUIREMENTS RNF-05); relatar a limitação |
 | R-04 | Pouco ou nenhum ganho de vazão ao adicionar réplicas | M | M | Medir também latência e disponibilidade; discutir CPU compartilhada; evidenciar o ganho onde há gargalo por processo (Python/GIL) |
 | R-05 | WebSockets derrubados pelo HAProxy por timeout | M | A | Configurar `timeout tunnel`; ping/pong periódico do cliente e do servidor; testar cedo (P3.T4) |
 | R-06 | Falha na reconexão causa mensagens perdidas ou duplicadas | M | A | Replay por `last_id`, deduplicação no cliente e UUID de idempotência; teste automatizado na fase P5 |
@@ -27,6 +27,8 @@
 
 | R-19 | Conversa criada por outra pessoa só aparece para o destinatário na próxima mensagem ou ao recarregar a lista (não há evento de "conversa nova") | M | B | Aceitar; a lista é recarregada a cada reconexão e quando chega mensagem de conversa desconhecida; registrar como limitação. Opcional: evento `conversation` no WebSocket |
 | R-20 | Token expira em 60 min e não há refresh token: a sessão volta ao login | B | B | Aceito no escopo (S5 é opcional); o cliente trata o 401 voltando ao login; demonstração dura 10 a 15 min |
+| R-21 | Janela entre o commit no PostgreSQL e a publicação no stream: se a réplica morrer aí, a mensagem fica gravada mas os outros membros só a recebem no próximo `sync` (e o reenvio do remetente volta como `duplicate`, sem republicar) | B | M | Não ocorreu em 2 execuções de falha sob carga (0 perdas de vez, 0 "faltando antes do sync final"); o `sync` recupera ao reconectar. Registrar como limitação; correção possível: publicar a partir do banco (outbox), fora do escopo |
+| R-22 | Sob saturação de CPU (logins em massa), os health checks do HAProxy estouram o prazo e marcam réplicas como DOWN, concentrando conexões numa só | M | M | Mitigado: `--settle 8` nos testes (D-029) e D-028; na demonstração, evitar rajadas de login logo antes de abrir conexões |
 
 ## Suposições
 
@@ -35,7 +37,7 @@
 | A-01 | A demonstração ao vivo pesa mais na avaliação que o relatório | Média | Perguntar à professora, se possível |
 | A-02 | Réplicas na mesma máquina são aceitas como "escalabilidade horizontal" | Média | Registrar limitação no relatório; perguntar à professora |
 | A-03 | O laptop do autor será usado na apresentação | Alta | Confirmar antes de 29/11 |
-| A-04 | Metas numéricas (*) de RNF-02/03/04 são razoáveis | Baixa | RNF-02 calibrada em 20/11 (2,7 a 2,9 s, meta ≤ 10 s); RNF-03/04 serão calibradas na P5 |
+| A-04 | Metas numéricas (*) de RNF-02/03/04 são razoáveis | Baixa | RNF-02 calibrada em 20/11 (2,7 a 2,9 s, meta ≤ 10 s); RNF-03/04 calibradas na P5: 0 perdas com 100 usuários/20 grupos e p95 de 148 a 320 ms |
 | A-05 | Sem exigência de slides separados | Alta | Confirmado pelo autor em 19/11: sem slides, apresentação de 10 a 15 min |
 
 ## Questões em aberto

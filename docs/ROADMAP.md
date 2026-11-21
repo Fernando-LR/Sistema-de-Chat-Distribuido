@@ -1,16 +1,17 @@
 # ROADMAP.md — Sistema de Chat Distribuído
 
-Última atualização: 21/11/2026 (fim da P4). Entrega e apresentação: **segunda, 30/11/2026**.
+Última atualização: 21/11/2026 (fim da P5). Entrega e apresentação: **segunda, 30/11/2026**.
 Datas são **estimativas**, não compromissos. Os IDs são estáveis: novas tarefas ganham novos IDs, sem renumerar.
 
 Status: Not started · Ready · In progress · Blocked · Completed · Deferred · Cancelled.
 Prioridade: Crítica (bloqueia o resto) · Alta · Média · Baixa.
 
 ## Resumo de progresso
-- Concluído: **P0, P1, P2, P3 e P4 inteiras** (a P4 estava prevista para Qua 25 e terminou em Sáb 21: vários dias de folga). Auth completo (20 testes unitários); Chat com REST, WebSocket, distribuição por Redis Streams e replay por `seq` (50 testes unitários); testes pela borda em `tests/` (`ws_smoke.py`, `ws_cross.py`, `ws_failover.py`).
+- Concluído: **P0 a P5 inteiras** (a P4 e a P5 estavam previstas para Qua 25 a Sex 27 e terminaram em Sáb 21: cerca de 6 dias de folga). Auth completo (20 testes unitários); Chat com REST, WebSocket, distribuição por Redis Streams e replay por `seq` (50 testes unitários); testes pela borda em `tests/` (`ws_smoke.py`, `ws_cross.py`, `ws_failover.py`).
 - Medição da P3: recuperação de uma réplica derrubada em **10,8 s** com o HAProxy original; **2,7 a 2,9 s** (3 rodadas, 1 tentativa cada) depois do ajuste de timeouts e health checks (D-025).
 - Front-end (P4): Alpine.js sem build, tempo real por WebSocket com reconexão, `sync` e deduplicação; responsivo; indicador de réplica. Validado pelo autor no navegador em 21/11, incluindo queda de réplica.
-- Ativo: **P5.T1** (testes de integração). Em seguida: P5.T2 a P5.T5 (carga e experimentos).
+- Medições da P5: 12 testes de integração passando; 27 execuções de carga (1, 2 e 4 réplicas × 3 perfis × 3 repetições) com 0 perdas, 0 duplicatas e 0 erros; ganho sub-linear (1→2 réplicas: +19% a +22% de vazão); carga do enunciado com p95 de 148 a 320 ms; falha de réplica sob carga recuperada em até 2,8 s sem perda de mensagens. Diagnóstico e correção de um defeito de balanceamento do HAProxy (D-028).
+- Ativo: **P6** (resiliência e demonstração) e esqueleto do relatório (P7.T1).
 - Bloqueado: nada.
 - Calendário: Qui 19, Sex 20, Sáb 21, Dom 22, Seg 23, Ter 24, Qua 25, Qui 26, Sex 27, Sáb 28, Dom 29, **Seg 30**.
 
@@ -80,11 +81,11 @@ Cortar nesta ordem: S1 a S5 (opcionais) → P6.T4 (escala dinâmica) → polimen
 
 | ID | Tarefa | Depende | Entrega / verificação | Status |
 |---|---|---|---|---|
-| P5.T1 | Testes de integração: Auth→Chat (login, token, enviar mensagem) e Front→Back (API via HAProxy) | P3.T4 | pytest contra o Compose passa | Not started |
-| P5.T2 | Script de carga: 100 usuários, 20 grupos, login, N mensagens, latência fim-a-fim, perdas, duplicatas; saída CSV | P3.T4 | Execução completa reproduzível | Not started |
-| P5.T3 | Experimentos com 1, 2 e 4 réplicas, 3 repetições cada, na tomada e em modo desempenho | P5.T2 | CSVs por cenário | Not started |
-| P5.T4 | Cenário de falha: derrubar uma réplica durante a carga | P5.T2 | Perdas e tempo de recuperação medidos | Not started |
-| P5.T5 | Gráficos e tabelas (matplotlib) para o relatório | P5.T3, P5.T4 | Figuras prontas | Not started |
+| P5.T1 | Testes de integração: Auth→Chat (login, token, enviar mensagem) e Front→Back (API via HAProxy) | P3.T4 | pytest contra o Compose passa | Completed. Evidência: 12 testes passam contra o Compose (`tests/test_integration.py`: Auth, Auth→Chat, Front→Back, WebSocket entre réplicas) |
+| P5.T2 | Script de carga: 100 usuários, 20 grupos, login, N mensagens, latência fim-a-fim, perdas, duplicatas; saída CSV | P3.T4 | Execução completa reproduzível | Completed. Evidência: `tests/load.py`: 100 usuários, 20 grupos, 18.000/18.000 entregas, CSV de latências e `summary.csv` |
+| P5.T3 | Experimentos com 1, 2 e 4 réplicas, 3 repetições cada, na tomada e em modo desempenho | P5.T2 | CSVs por cenário | Completed. Evidência: `tests/run_experiments.sh`: 27 execuções válidas em `tests/results/summary.csv`; evidências do diagnóstico em `tests/evidencias`; defeito do HAProxy corrigido (D-028) |
+| P5.T4 | Cenário de falha: derrubar uma réplica durante a carga | P5.T2 | Perdas e tempo de recuperação medidos | Completed. Evidência: `tests/failover.py`: `docker kill` e `docker stop` sob carga; recuperação p95 2,7 s; 0 mensagens perdidas de vez (`tests/results/falha_summary.csv`) |
+| P5.T5 | Gráficos e tabelas (matplotlib) para o relatório | P5.T3, P5.T4 | Figuras prontas | Completed. Evidência: `tests/plot_results.py`: `tests/results/figures/escalabilidade.png/.svg` e `tabela_resultados.md` |
 
 ## P6 — Resiliência e demonstração (Sex 27 – Sáb 28) · Média/Alta
 

@@ -1,6 +1,6 @@
 # REQUIREMENTS.md — Sistema de Chat Distribuído
 
-Última atualização: 21/11/2026 (fim da P4). Prioridade: Must (obrigatório), Should (importante), Could (opcional). Fonte E = enunciado; D = decisão (ver DECISIONS.md).
+Última atualização: 21/11/2026 (fim da P5). Prioridade: Must (obrigatório), Should (importante), Could (opcional). Fonte E = enunciado; D = decisão (ver DECISIONS.md).
 Metas numéricas marcadas com (*) são **suposições a calibrar** após a primeira medição; não são exigência da professora.
 
 ## Requisitos funcionais
@@ -29,10 +29,10 @@ Metas numéricas marcadas com (*) são **suposições a calibrar** após a prime
 | ID | Requisito | Prio | Aceitação |
 |---|---|---|---|
 | RNF-01 | Pelo menos 2 réplicas de Auth e 2 de Chat atrás do HAProxy; Chat escalável a 4 | Must | `docker compose` sobe as réplicas; HAProxy distribui conexões entre elas |
-| RNF-02 | Tolerância à falha de uma réplica | Must | Com uma réplica derrubada, o sistema segue operando; o HAProxy a marca como DOWN; clientes reconectam em ≤ 10 s (*) sem perda de mensagens. Medido em 20/11 (`ws_failover.py`): 2,7 a 2,9 s em 3 rodadas com 2 réplicas, 5 mensagens perdidas recuperadas sem lacunas (era 10,8 s antes do ajuste D-025) |
-| RNF-03 | Carga: ≥ 100 usuários simultâneos e ≥ 20 grupos fazendo login e trocando mensagens | Must | Script de carga executa o cenário completo; 0 mensagens perdidas e 0 duplicadas; taxa de erro < 1% (*) |
-| RNF-04 | Latência fim-a-fim (envio → recebimento em outra réplica) | Should | p95 < 500 ms (*) no cenário de 100 usuários com 4 réplicas |
-| RNF-05 | Escalabilidade horizontal avaliada | Must | Tabela e gráfico com 1, 2 e 4 réplicas (vazão e latência p50/p95), 3 repetições cada. Ganho linear **não** é exigido, apenas medição honesta e análise dos limites (CPU compartilhada) |
+| RNF-02 | Tolerância à falha de uma réplica | Must | Com uma réplica derrubada, o sistema segue operando; o HAProxy a marca como DOWN; clientes reconectam em ≤ 10 s (*) sem perda de mensagens. Medido em 20/11 (`ws_failover.py`): 2,7 a 2,9 s em 3 rodadas com 2 réplicas, 5 mensagens perdidas recuperadas sem lacunas (era 10,8 s antes do ajuste D-025) **Sob carga (21/11, `failover.py`, 100 usuários, 20 grupos, 5000 mensagens):** `docker kill` e `docker stop` de uma réplica de Chat; recuperação dos 50 clientes afetados p50 0,5 s (kill) e 2,4 s (stop), p95 2,7 s, máx 2,8 s; 0 mensagens perdidas de vez, 0 sem ack, 1 a 2 repetições descartadas pelo cliente; vazão cai ~50% por ~2 s e retoma com pico do `sync` |
+| RNF-03 | Carga: ≥ 100 usuários simultâneos e ≥ 20 grupos fazendo login e trocando mensagens | Must | Script de carga executa o cenário completo; 0 mensagens perdidas e 0 duplicadas; taxa de erro < 1% (*) **Medido (21/11):** 100 usuários e 20 grupos, 18.000/18.000 entregas, 0 perdidas, 0 duplicadas, 0 erros em todas as 27 execuções; login simultâneo de 100 usuários p95 5,0 a 8,4 s (bcrypt, CPU-bound) |
+| RNF-04 | Latência fim-a-fim (envio → recebimento em outra réplica) | Should | p95 < 500 ms (*) no cenário de 100 usuários com 4 réplicas **Medido (21/11), carga do enunciado (20 grupos, ~90 msg/s), mediana de 3 execuções:** p95 de 148 ms (1 réplica), 320 ms (2) e 217 ms (4), todas abaixo de 500 ms |
+| RNF-05 | Escalabilidade horizontal avaliada | Must | Tabela e gráfico com 1, 2 e 4 réplicas (vazão e latência p50/p95), 3 repetições cada. Ganho linear **não** é exigido, apenas medição honesta e análise dos limites (CPU compartilhada) **Medido (21/11), 3 repetições:** sob sobrecarga (~150 msg/s), 1→2 réplicas dá +19% a +22% de vazão (1.057→1.262 e 1.107→1.346 entregas/s) e p95 22% a 37% menor; 2→4 dá +5% e −2% de vazão e p95 ~20% menor. Ganho real, mas sub-linear: o teto (~1.300–1.400 entregas/s) vem de custos compartilhados (commit com fsync, trava de linha por conversa, cada réplica lendo todo o stream, CPU do notebook dividida com o gerador). Login piora com 4 réplicas de Auth (CPU compartilhada). Figura e tabela em `tests/results/figures` |
 | RNF-06 | Reprodutibilidade | Must | `docker compose up` sobe todo o sistema a partir de um clone limpo; README com instruções |
 | RNF-07 | Segurança básica | Must | Senhas com hash (argon2/bcrypt); JWT validado; WebSocket autenticado; segredos fora do repositório (`.env` não versionado) |
 | RNF-08 | Auto-recuperação | Should | `restart: unless-stopped` e healthchecks; contêiner derrubado volta sozinho |
