@@ -466,6 +466,13 @@ document.addEventListener("alpine:init", () => {
       return (text || "?").charAt(0).toUpperCase();
     },
 
+    // Matiz estável por nome: cada conversa/usuário mantém a mesma cor de avatar.
+    hue(text) {
+      let h = 0;
+      for (const ch of String(text || "")) h = (h * 31 + ch.charCodeAt(0)) % 360;
+      return h;
+    },
+
     preview(c) {
       const last = c.last_message;
       if (!last) return "Sem mensagens";
