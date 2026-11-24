@@ -1,17 +1,18 @@
 # ROADMAP.md — Sistema de Chat Distribuído
 
-Última atualização: 21/11/2026 (fim da P5). Entrega e apresentação: **segunda, 30/11/2026**.
+Última atualização: 24/11/2026 (fim da P6). Entrega e apresentação: **segunda, 30/11/2026**.
 Datas são **estimativas**, não compromissos. Os IDs são estáveis: novas tarefas ganham novos IDs, sem renumerar.
 
 Status: Not started · Ready · In progress · Blocked · Completed · Deferred · Cancelled.
 Prioridade: Crítica (bloqueia o resto) · Alta · Média · Baixa.
 
 ## Resumo de progresso
-- Concluído: **P0 a P5 inteiras** (a P4 e a P5 estavam previstas para Qua 25 a Sex 27 e terminaram em Sáb 21: cerca de 6 dias de folga). Auth completo (20 testes unitários); Chat com REST, WebSocket, distribuição por Redis Streams e replay por `seq` (50 testes unitários); testes pela borda em `tests/` (`ws_smoke.py`, `ws_cross.py`, `ws_failover.py`).
+- Concluído: **P0 a P6 (P6.T3 adiada)** (a P4 e a P5 estavam previstas para Qua 25 a Sex 27 e terminaram em Sáb 21: cerca de 6 dias de folga). Auth completo (20 testes unitários); Chat com REST, WebSocket, distribuição por Redis Streams e replay por `seq` (50 testes unitários); testes pela borda em `tests/` (`ws_smoke.py`, `ws_cross.py`, `ws_failover.py`).
 - Medição da P3: recuperação de uma réplica derrubada em **10,8 s** com o HAProxy original; **2,7 a 2,9 s** (3 rodadas, 1 tentativa cada) depois do ajuste de timeouts e health checks (D-025).
 - Front-end (P4): Alpine.js sem build, tempo real por WebSocket com reconexão, `sync` e deduplicação; responsivo; indicador de réplica. Validado pelo autor no navegador em 21/11, incluindo queda de réplica.
 - Medições da P5: 12 testes de integração passando; 27 execuções de carga (1, 2 e 4 réplicas × 3 perfis × 3 repetições) com 0 perdas, 0 duplicatas e 0 erros; ganho sub-linear (1→2 réplicas: +19% a +22% de vazão); carga do enunciado com p95 de 148 a 320 ms; falha de réplica sob carga recuperada em até 2,8 s sem perda de mensagens. Diagnóstico e correção de um defeito de balanceamento do HAProxy (D-028).
-- Ativo: **P6** (resiliência e demonstração) e esqueleto do relatório (P7.T1).
+- P6: reinício automático validado (7 serviços reiniciam sozinhos em 5 a 11 s com `kill -9` no processo; `docker kill` não reinicia por ser parada manual para o Docker); roteiro e script de demonstração prontos (mantidos fora do repositório, por serem material de bastidor); diagrama de arquitetura em `docs/arquitetura.png`. A professora pediu foco em **escalabilidade, redundância e nos testes do PDF** (24/11).
+- Ativo: **P7** (relatório) e **P8** (congelamento e ensaio).
 - Bloqueado: nada.
 - Calendário: Qui 19, Sex 20, Sáb 21, Dom 22, Seg 23, Ter 24, Qua 25, Qui 26, Sex 27, Sáb 28, Dom 29, **Seg 30**.
 
@@ -91,9 +92,9 @@ Cortar nesta ordem: S1 a S5 (opcionais) → P6.T4 (escala dinâmica) → polimen
 
 | ID | Tarefa | Prio | Depende | Entrega / verificação | Status |
 |---|---|---|---|---|---|
-| P6.T1 | `restart: unless-stopped` e healthchecks em todos os serviços | Alta | P3.T4 | Contêiner derrubado volta sozinho | Not started |
-| P6.T2 | Roteiro escrito da demonstração e ensaio completo | Alta | P5.T4 | Roteiro de 1 página que caiba em 10 a 15 min (sem slides: a demonstração e a página de estatísticas do HAProxy são o material visual); ensaio sem erros | Not started |
-| P6.T3 | Vídeo de reserva da demonstração | Alta | P6.T2 | Arquivo de vídeo | Not started |
+| P6.T1 | `restart: unless-stopped` e healthchecks em todos os serviços | Alta | P3.T4 | Contêiner derrubado volta sozinho | Completed. Evidência: `restart: unless-stopped` em todos os serviços (inclui `web`); `kill -9` no processo: chat 6,1 s, auth 6,7 s, web 10,7 s, redis 5,9 s, postgres-chat 5,4 s, postgres-auth 6,7 s, haproxy 5,9 s até `healthy`; sistema íntegro depois (12 testes de integração e `ws_cross.py` passam) |
+| P6.T2 | Roteiro escrito da demonstração e ensaio completo | Alta | P5.T4 | Roteiro de 1 página que caiba em 10 a 15 min (sem slides: a demonstração e a página de estatísticas do HAProxy são o material visual); ensaio sem erros | Completed. Evidência: roteiro de 13 min e script guiado `demo.sh`, fora do repositório (bastidor); a validação final é o ensaio P8.T3 |
+| P6.T3 | Vídeo de reserva da demonstração | Alta | P6.T2 | Arquivo de vídeo | Deferred. Vídeo de reserva adiado por decisão do autor (24/11); retomar se sobrar tempo |
 | P6.T4 | Escala dinâmica (`--scale` + `server-template` do HAProxy) | Baixa | P6.T1 | Novas réplicas entram sem editar o HAProxy. Antecipada: o `server-template` já entra em P0.T2, porque os experimentos com 1/2/4 réplicas (P5.T3) dependem disso; validado para HTTP em 19/11 (`--scale chat=4` e de volta a 2; 4 réplicas responderam); revalidado com WebSocket em 20/11 (`ws_cross.py` e `ws_smoke.py` com 4 réplicas) | Completed |
 
 ## P7 — Relatório e apresentação (Qui 26 – Dom 29) · Alta · em paralelo

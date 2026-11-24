@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4a5560"/>
+    </marker>
+  </defs>
+  <rect width="960" height="560" fill="#fcfcfb"/>
+  <text x="30" y="34" font-size="20" font-weight="700" fill="#1b1f23">Sistema de Chat Distribuído: arquitetura</text>
+
+  <!-- navegador -->
+  <rect x="30" y="235" width="120" height="70" rx="8" fill="#ffffff" stroke="#4a5560" stroke-width="1.5"/>
+  <text x="90" y="266" font-size="15" font-weight="600" text-anchor="middle" fill="#1b1f23">Navegador</text>
+  <text x="90" y="286" font-size="12" text-anchor="middle" fill="#4a5560">Alpine.js</text>
+  <line x1="150" y1="270" x2="208" y2="270" stroke="#4a5560" stroke-width="1.8" marker-end="url(#a)" marker-start="url(#a)"/>
+  <text x="179" y="258" font-size="11" text-anchor="middle" fill="#4a5560">HTTP/WS</text>
+
+  <!-- haproxy -->
+  <rect x="210" y="190" width="140" height="160" rx="8" fill="#104281"/>
+  <text x="280" y="226" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">HAProxy</text>
+  <text x="280" y="248" font-size="12" text-anchor="middle" fill="#dbe8fb">entrada :8080</text>
+  <text x="280" y="272" font-size="11" text-anchor="middle" fill="#dbe8fb">/auth: roundrobin</text>
+  <text x="280" y="290" font-size="11" text-anchor="middle" fill="#dbe8fb">/api e /ws: leastconn</text>
+  <text x="280" y="314" font-size="11" text-anchor="middle" fill="#dbe8fb">health checks 1 s</text>
+  <text x="280" y="332" font-size="11" text-anchor="middle" fill="#dbe8fb">estatísticas :8404</text>
+
+  <!-- rotas -->
+  <path d="M350,222 H400 V80 H448" fill="none" stroke="#4a5560" stroke-width="1.8" marker-end="url(#a)"/>
+  <text x="408" y="72" font-size="11" fill="#4a5560">/</text>
+  <path d="M350,250 H448" fill="none" stroke="#4a5560" stroke-width="1.8" marker-end="url(#a)"/>
+  <text x="408" y="244" font-size="11" fill="#4a5560">/auth/*</text>
+  <path d="M350,300 H400 V415 H448" fill="none" stroke="#4a5560" stroke-width="1.8" marker-end="url(#a)"/>
+  <text x="408" y="332" font-size="11" fill="#4a5560">/api/*</text>
+  <text x="408" y="346" font-size="11" fill="#4a5560">/ws</text>
+
+  <!-- web -->
+  <rect x="450" y="40" width="190" height="80" rx="8" fill="#eaf2fd" stroke="#2a78d6" stroke-width="1.5"/>
+  <text x="545" y="68" font-size="15" font-weight="600" text-anchor="middle" fill="#1b1f23">Front-end (nginx)</text>
+  <text x="545" y="88" font-size="12" text-anchor="middle" fill="#4a5560">web-1 · web-2</text>
+  <text x="545" y="106" font-size="11" text-anchor="middle" fill="#4a5560">arquivos estáticos</text>
+
+  <!-- auth -->
+  <rect x="450" y="210" width="190" height="80" rx="8" fill="#eaf2fd" stroke="#2a78d6" stroke-width="1.5"/>
+  <text x="545" y="238" font-size="15" font-weight="600" text-anchor="middle" fill="#1b1f23">Auth (FastAPI)</text>
+  <text x="545" y="258" font-size="12" text-anchor="middle" fill="#4a5560">auth-1 · auth-2</text>
+  <text x="545" y="276" font-size="11" text-anchor="middle" fill="#4a5560">registro, login, JWT RS256</text>
+
+  <!-- chat -->
+  <rect x="450" y="360" width="190" height="110" rx="8" fill="#eaf2fd" stroke="#2a78d6" stroke-width="1.5"/>
+  <text x="545" y="388" font-size="15" font-weight="600" text-anchor="middle" fill="#1b1f23">Chat (FastAPI)</text>
+  <text x="545" y="408" font-size="12" text-anchor="middle" fill="#4a5560">chat-1 · chat-2 · … (até 4+)</text>
+  <text x="545" y="428" font-size="11" text-anchor="middle" fill="#4a5560">REST + WebSocket, valida o JWT</text>
+  <text x="545" y="444" font-size="11" text-anchor="middle" fill="#4a5560">localmente (chave pública)</text>
+  <text x="545" y="460" font-size="11" text-anchor="middle" fill="#4a5560">escala com --scale chat=N</text>
+
+  <!-- bancos -->
+  <rect x="730" y="210" width="190" height="80" rx="8" fill="#f1f3f4" stroke="#4a5560" stroke-width="1.5"/>
+  <text x="825" y="244" font-size="15" font-weight="600" text-anchor="middle" fill="#1b1f23">PostgreSQL (Auth)</text>
+  <text x="825" y="264" font-size="12" text-anchor="middle" fill="#4a5560">usuários e hashes</text>
+  <line x1="640" y1="250" x2="728" y2="250" stroke="#4a5560" stroke-width="1.8" marker-end="url(#a)"/>
+
+  <rect x="730" y="345" width="190" height="80" rx="8" fill="#f1f3f4" stroke="#4a5560" stroke-width="1.5"/>
+  <text x="825" y="379" font-size="15" font-weight="600" text-anchor="middle" fill="#1b1f23">PostgreSQL (Chat)</text>
+  <text x="825" y="399" font-size="12" text-anchor="middle" fill="#4a5560">conversas, mensagens, seq</text>
+  <line x1="640" y1="385" x2="728" y2="385" stroke="#4a5560" stroke-width="1.8" marker-end="url(#a)"/>
+
+  <rect x="730" y="440" width="190" height="80" rx="8" fill="#f1f3f4" stroke="#4a5560" stroke-width="1.5"/>
+  <text x="825" y="474" font-size="15" font-weight="600" text-anchor="middle" fill="#1b1f23">Redis Streams</text>
+  <text x="825" y="494" font-size="12" text-anchor="middle" fill="#4a5560">stream global chat:events</text>
+  <line x1="640" y1="462" x2="728" y2="462" stroke="#4a5560" stroke-width="1.8" marker-end="url(#a)" marker-start="url(#a)"/>
+  <text x="684" y="453" font-size="10" fill="#4a5560" text-anchor="middle">XADD / XREAD</text>
+
+  <!-- explicação -->
+  <text x="30" y="500" font-size="12" fill="#1b1f23" font-weight="600">Fluxo de uma mensagem</text>
+  <text x="30" y="518" font-size="12" fill="#4a5560">1. grava no PostgreSQL (seq por conversa)  2. publica no stream  3. todas as réplicas leem o</text>
+  <text x="30" y="534" font-size="12" fill="#4a5560">stream e entregam aos seus WebSockets. Na reconexão, o cliente pede o que perdeu (sync por seq).</text>
+</svg>

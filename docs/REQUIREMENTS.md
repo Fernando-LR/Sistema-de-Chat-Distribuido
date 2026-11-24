@@ -1,6 +1,6 @@
 # REQUIREMENTS.md — Sistema de Chat Distribuído
 
-Última atualização: 21/11/2026 (fim da P5). Prioridade: Must (obrigatório), Should (importante), Could (opcional). Fonte E = enunciado; D = decisão (ver DECISIONS.md).
+Última atualização: 24/11/2026 (fim da P6). Prioridade: Must (obrigatório), Should (importante), Could (opcional). Fonte E = enunciado; D = decisão (ver DECISIONS.md).
 Metas numéricas marcadas com (*) são **suposições a calibrar** após a primeira medição; não são exigência da professora.
 
 ## Requisitos funcionais
@@ -35,7 +35,7 @@ Metas numéricas marcadas com (*) são **suposições a calibrar** após a prime
 | RNF-05 | Escalabilidade horizontal avaliada | Must | Tabela e gráfico com 1, 2 e 4 réplicas (vazão e latência p50/p95), 3 repetições cada. Ganho linear **não** é exigido, apenas medição honesta e análise dos limites (CPU compartilhada) **Medido (21/11), 3 repetições:** sob sobrecarga (~150 msg/s), 1→2 réplicas dá +19% a +22% de vazão (1.057→1.262 e 1.107→1.346 entregas/s) e p95 22% a 37% menor; 2→4 dá +5% e −2% de vazão e p95 ~20% menor. Ganho real, mas sub-linear: o teto (~1.300–1.400 entregas/s) vem de custos compartilhados (commit com fsync, trava de linha por conversa, cada réplica lendo todo o stream, CPU do notebook dividida com o gerador). Login piora com 4 réplicas de Auth (CPU compartilhada). Figura e tabela em `tests/results/figures` |
 | RNF-06 | Reprodutibilidade | Must | `docker compose up` sobe todo o sistema a partir de um clone limpo; README com instruções |
 | RNF-07 | Segurança básica | Must | Senhas com hash (argon2/bcrypt); JWT validado; WebSocket autenticado; segredos fora do repositório (`.env` não versionado) |
-| RNF-08 | Auto-recuperação | Should | `restart: unless-stopped` e healthchecks; contêiner derrubado volta sozinho |
+| RNF-08 | Auto-recuperação | Should | `restart: unless-stopped` e healthchecks; contêiner derrubado volta sozinho **Medido (24/11):** `kill -9` no processo de cada um dos 7 serviços; todos reiniciaram sozinhos e voltaram `healthy` em 5,4 a 10,7 s |
 | RNF-09 | Observabilidade mínima | Should | Página de estatísticas do HAProxy; logs com identificador da réplica |
 
 ## Requisitos de teste (enunciado)
