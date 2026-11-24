@@ -92,6 +92,7 @@ services:
       interval: 10s
       timeout: 3s
       retries: 3
+    restart: unless-stopped
 
   haproxy:
     image: haproxy:3.0-alpine
