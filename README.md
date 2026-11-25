@@ -1,6 +1,6 @@
 # Sistema de Chat Distribuído
 
-Trabalho final de Sistemas Distribuídos (CEFET-MG, profa. Michelle Hanne, 2026/1). Chat em tempo real com dois microsserviços (Autenticação e Chat), WebSockets, PostgreSQL, Redis Streams, HAProxy e Docker Compose. Conversas 1:1 e em grupo, réplicas atrás de um balanceador, front-end responsivo e testes unitários, de integração e de carga.
+Trabalho final de Sistemas Distribuídos (CEFET-MG, profa. Michelle Hanne, 2026/2). Chat em tempo real com dois microsserviços (Autenticação e Chat), WebSockets, PostgreSQL, Redis Streams, HAProxy e Docker Compose. Conversas 1:1 e em grupo, réplicas atrás de um balanceador, front-end responsivo e testes unitários, de integração e de carga.
 
 ![Arquitetura](docs/arquitetura.png)
 
